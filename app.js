@@ -1304,12 +1304,12 @@ function toast(text) {
   route('/team', async (arg) => {
     lastTab = 'sections';
     if (arg) return teamChat(decodeURIComponent(arg));
-    const L = await fetchRpc('team_list');
+    const [L, C] = await Promise.all([fetchRpc('team_list'), fetchRpc('team_calls_summary').catch(() => null)]);
     const rows = L.map((p) => cell({ href: '#/team/' + encodeURIComponent(p.email), icon: I.chat, color: 'b', t: esc(p.name), bold: p.unread > 0,
       trail: p.unread ? `<span class="wa-n">${fmt(p.unread)}</span>` : '' }));
     const inv = L.map((p) => `<button type="button" class="btn sm gray" data-inv="${esc(p.email)}" data-name="${esc(p.name)}">Հրավեր ${esc(datHy(p.name))}</button>`).join('');
     const sc = mount({ title: 'Թիմ', tab: 'sections', back: ['#/sections', 'Բաժիններ'] }, page(L.length
-      ? `${sec('', group(rows))}${sec('', `<div class="tinv">${inv}</div><div id="tinvbox"></div>`, { foot: 'Հրավերը հղում է աշխատակցի հավելվածի համար՝ ուղարկեք ինքներդ։' })}`
+      ? `${sec('', group(rows))}${(() => { try { return callsSummary(C); } catch (e) { return ''; } })()}${sec('', `<div class="tinv">${inv}</div><div id="tinvbox"></div>`, { foot: 'Հրավերը հղում է աշխատակցի հավելվածի համար՝ ուղարկեք ինքներդ։' })}`
       : emptyState(I.chat, 'Աշխատակից դեռ չկա', 'Ավելացնում է GTH թիմը')));
     sc.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-inv]');
@@ -1329,6 +1329,25 @@ function toast(text) {
       b.disabled = false;
     });
   });
+  // «Զանգեր» (28.11, db\0057. Գարիկ. «Այո, ավելացրու»՝ Արմինեի զանգերի օրական ամփոփումը). աշխատակիցը զանգում է իր հավելվածի
+  // «Վարորդներ / Առաքիչներ»-ից (team/people.js), ամեն զանգի ժամը, տևողությունը, պատասխանը ու հաջորդ զանգը գրվում են ինքնաշխատ։
+  const CALL_TAG = { no_answer: 'warn', off: 'warn', busy: 'info', will_work: 'pos', will_topup: 'pos', thinking: 'info', problem: 'warn', refused: 'neg', other_park: 'neg', wrong: 'neg', done: 'pos', none: 'n' };
+  const hmL = (iso) => { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const minL = (s) => (s == null ? '' : s < 60 ? `${s}${NB}վ` : `${Math.floor(s / 60)}${NB}ր${s % 60 ? NB + (s % 60) + NB + 'վ' : ''}`);
+  function callsSummary(C) {
+    if (!C) return '';
+    const t = C.today, w = C.d7, left = (C.plan.taxi || 0) + (C.plan.dlv || 0);
+    const kp = `<div class="kpis">${kpi('Զանգ այսօր', fmt(t.calls), t.people !== t.calls ? `${fmt(t.people)} մարդու` : '')}${kpi('Խոսեց', fmt(t.reached), t.calls ? Math.round(100 * t.reached / t.calls) + '%' : '')}`
+      + `${kpi('Տևողություն', fmt(Math.round(t.dur / 60)) + NB + 'ր', '')}${kpi('Մնացել է այսօր', fmt(left), C.plan.overdue ? `${fmt(C.plan.overdue)} ուշացած` : '')}</div>`;
+    const foot = `7 օրում՝ ${fmt(w.calls)} զանգ, ${fmt(w.reached)}-ի հետ խոսեց, ${fmt(w.returned)} հոգի զանգից հետո պատվեր արեց։`
+      + ((C.staff || []).length > 1 ? ' ' + C.staff.map((s) => `${esc(s.name)}՝ ${fmt(s.today)}`).join(', ') + '։' : '');
+    const by = (C.by || []).length ? sec('Պատասխանները այսօր', group(C.by.map((b) => cell({ t: esc(b.o === 'none' ? 'Արդյունքը չի նշել' : b.oh), v: fmt(b.n) })))) : '';
+    const list = (C.list || []).length ? sec('Այսօրվա զանգերը', group(C.list.map((k) => cell({
+      t: esc(k.name), s: `${hmL(k.at)}${k.dur != null ? ' · ' + minL(k.dur) : ''}${k.park === 'dlv' ? ' · առաքիչ' : ''}${k.list ? ' · ' + esc(k.list) : ''}${(C.staff || []).length > 1 ? ' · ' + esc(k.by) : ''}`,
+      extra: (k.note ? `<span class="s">«${esc(k.note)}»</span>` : '') + (k.next ? `<span class="s">Հաջորդ զանգը՝ ${dmy(k.next)} ${hmL(k.next)}</span>` : ''),
+      trail: `<span class="tag ${CALL_TAG[k.o || 'none'] || 'n'}">${esc(k.o ? k.oh : 'չի նշել')}</span>` })))) : '';
+    return sec('Զանգեր', kp, { foot: t.calls ? foot : 'Այսօր դեռ զանգ չկա։ ' + foot }) + by + list;
+  }
   // զրույցը՝ WhatsApp-ի տեսքով (Գարիկ 05.11, ԿԱ 6). առանց ներքևի ներդիրների, մեծ էջը փոխվում է ամբողջությամբ
   async function teamChat(email) {
     const T = await fetchRpc('team_thread', { p_staff: email, p_after: 0 });
