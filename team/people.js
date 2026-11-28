@@ -253,7 +253,18 @@ window.HWPeople = (function () {
         + (!k.o && k.mine ? `<button type="button" data-fix="${k.id}">Նշել արդյունքը</button>` : '') + '</div>';
     }).join('') : '<p class="pp-hint">Դեռ զանգ չի եղել։ «Զանգել»-ից հետո ամեն ինչ այստեղ կգրվի ինքնաբերաբար։</p>';
 
-    app.innerHTML = top + `<div class="pp-page" id="pppage">${hero}${plan}`
+    // ցուցակի (Կասկադ…) տվյալները՝ պայմանը այն պարկում, նախկին ձեռագիր նշումը, մեքենան
+    const ext = c.ws === 'external';
+    const li = (c.list_info || []).map((x) => `<section class="pp-sec"><h3>${esc(x.list)}</h3>`
+      + kv('Պայմանը այնտեղ', x.cond ? esc(x.cond) : '') + kv('Նախկին նշում', x.prev ? esc(x.prev.replace(/^★\s*/, '')) : '', x.prev && /^★/.test(x.prev) ? 'green' : '')
+      + kv('Մեքենա', ext && x.car ? esc(x.car) : '') + kv('Վարորդական', x.license ? esc(x.license) : '')
+      + (x.note ? `<p class="pp-hint">${esc(x.note)}</p>` : '')
+      + (ext ? '<p class="pp-hint">HayWay-ում դեռ գրանցված չէ։</p>' : '') + '</section>').join('');
+    if (ext) {
+      app.innerHTML = top + `<div class="pp-page" id="pppage">${hero}${plan}${li}`
+        + `<section class="pp-sec"><h3>Զանգեր և նշումներ<em>${calls.filter((k) => k.kind === 'call').length || ''}</em></h3>${callsH}</section></div>`;
+    } else
+    app.innerHTML = top + `<div class="pp-page" id="pppage">${hero}${plan}${li}`
       + `<section class="pp-sec"><h3>Զանգեր և նշումներ<em>${calls.filter((k) => k.kind === 'call').length || ''}</em></h3>${callsH}</section>`
       + `<section class="pp-sec"><h3>Ընթացքը</h3><div class="pp-steps">${stepsH}</div></section>`
       + `<section class="pp-sec"><h3>Այլ պարկեր</h3>${parks}</section>`
