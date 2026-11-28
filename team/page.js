@@ -1,5 +1,6 @@
 // Աշխատակցի հավելվածը՝ team/ (2026-11-05, db\0036. Գարիկ. «մեկ հավելվածել իր աշխատակցի համար», աշխատակիցը՝ Արամ)։
-// ԿԱ 6՝ անունը, պատկերակը և վերևի նշանը HayWay-ինն են, աշխատակցի անունը՝ միայն ներսում։ Աշխատակիցը տեսնում է ՄԻԱՅՆ իր զրույցը տիրոջ հետ։
+// ԿԱ 6՝ անունը, պատկերակը և վերևի նշանը HayWay-ինն են, աշխատակցի անունը՝ միայն ներսում։ Աշխատակիցը տեսնում է իր զրույցը տիրոջ հետ,
+// «Հաճախորդների հարցեր»-ը և 28.11-ից ներքևի «Վարորդներ» / «Առաքիչներ» ներդիրները (people.js, db\0052. առանց ֆինանսական տվյալների)։
 // Մուտք՝ տիրոջ «Հրավեր»-ի հղումով (#c<կոդ>) կամ նույն կոդը ձեռքով գրելով (iPhone-ի Home Screen հավելվածը Safari-ի պահածը չունի)
 // → team-login ֆունկցիա → session։ Փոստ ու գաղտնաբառ չկա (Գարիկ. Արամը «չունի իմեյլ»)։
 (function () {
@@ -81,17 +82,20 @@
     WA = W.error ? null : W.data;   // null = այս աշխատակցին WhatsApp-ը միացված չէ (sync_state wa_staff)
     const msgs = (T.data.msgs || []).filter((m) => m.who !== 'sys'), lastM = msgs[msgs.length - 1];
     const unread = (M.data && M.data.unread) || 0;
-    app.classList.add('wa', 'wa-white');
+    app.classList.add('wa', 'wa-white', 'has-tabs');
     if (!document.getElementById('walist')) {
+      HWPeople.closeSheet();
       app.innerHTML = `<div class="wa-list" id="walist"><h1>Չատեր</h1>
         <label class="wa-search">${HWTeam.IC.search}<input id="wsq" type="search" placeholder="Որոնում" autocomplete="off"></label>
         <div class="wa-chips"><button type="button" class="wa-chip" data-f="all">Բոլորը</button><button type="button" class="wa-chip" data-f="unread">Չկարդացած</button></div>
-        <div id="pushbar"></div><div id="warows"></div></div>`;
+        <div id="pushbar"></div><div id="warows"></div></div>${HWPeople.tabbar('chats')}`;
+      HWPeople.bindTabs();
       document.getElementById('wsq').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); showList(me); });
       app.querySelectorAll('.wa-chip').forEach((c) => c.onclick = () => { filter = c.dataset.f; showList(me); });
       pushBar();
     }
     app.querySelectorAll('.wa-chip').forEach((c) => c.classList.toggle('on', c.dataset.f === filter));
+    HWPeople.refreshCounts(unread + (WA ? WA.items.length : 0)).catch(() => {});
     const prev = !lastM ? 'Այստեղ ձեզ կգրի ղեկավարը' : (lastM.who === 'staff' ? HWTeam.ticks(T.data.other_read >= lastM.id) : '') + esc(lastM.text.replace(/\s+/g, ' '));
     const hay = (CHAT.name + ' ' + msgs.map((m) => m.text).join(' ')).toLowerCase();
     const show = (filter === 'all' || unread > 0) && (!query || hay.includes(query));
@@ -123,7 +127,7 @@
     const T = await sb.rpc('team_thread', { p_staff: null, p_after: 0 });
     if (T.error) throw new Error(T.error.message);
     app.classList.add('wa');
-    app.classList.remove('wa-white');
+    app.classList.remove('wa-white', 'has-tabs');
     app.innerHTML = HWTeam.screen({ back: null, name: CHAT.name, status: CHAT.status, av: CHAT.av, placeholder: 'Նամակ', more: true });
     document.getElementById('wa-back').onclick = () => history.back();
     HWTeam.start({ sb, staff: null, el: document.getElementById('tthread'), sc: document.getElementById('sc'), q: document.getElementById('q'),
@@ -153,7 +157,7 @@
     if (!keepToast) { const t0 = document.getElementById('wqt'); if (t0) t0.remove(); }
     await waLoad();
     const toastEl = document.getElementById('wqt');
-    app.classList.add('wa'); app.classList.remove('wa-white');
+    app.classList.add('wa'); app.classList.remove('wa-white', 'has-tabs');
     const items = WA.items, it = items[0];
     const head = `<div class="wa-top"><div class="wa-top-in"><button type="button" class="wa-back" id="wa-back" aria-label="Հետ">${HWTeam.IC.back}</button>`
       + `<span class="wa-av wq-av" style="width:36px;height:36px">${WQ_IC.chat.replace(/"26"/g, '"20"')}</span><span class="wa-who"><b>Հաճախորդների հարցեր</b>`
@@ -232,8 +236,21 @@
     sc.scrollTop = 0;
   }
 
-  // «Հետ»-ը (կոճակը, iPhone-ի սահեցնելը)՝ «Չատեր»
-  const route = () => (location.hash === '#chat' ? showChat(ME) : location.hash === '#wa' && WA !== null ? showWA(ME) : showList(ME));
+  // «Հետ»-ը (կոճակը, iPhone-ի սահեցնելը)՝ «Չատեր». 28.11-ից ներքևում 3 ներդիր՝ Չատեր / Վարորդներ (#drivers) / Առաքիչներ (#couriers),
+  // մարդու էջը՝ #p/<taxi|dlv>/<id> (people.js)
+  const TABH = { chats: '', taxi: '#drivers', dlv: '#couriers' };
+  const route = () => {
+    const h = location.hash, p = h.match(/^#p\/(taxi|dlv)\/(.+)$/);
+    if (p) return HWPeople.showCard(p[1], decodeURIComponent(p[2]));
+    if (h === '#drivers') return HWPeople.showList('taxi');
+    if (h === '#couriers') return HWPeople.showList('dlv');
+    return h === '#chat' ? showChat(ME) : h === '#wa' && WA !== null ? showWA(ME) : showList(ME);
+  };
+  HWPeople.init({ sb, app, esc, onTab: (k) => {
+    clearTimeout(listTimer);
+    history.replaceState(null, '', location.pathname + (TABH[k] || ''));
+    (k === 'chats' ? showList(ME) : HWPeople.showList(k)).catch((e) => alert('Չստացվեց՝ ' + e.message));
+  } });
   window.addEventListener('popstate', () => { if (ME) route().catch(() => {}); });
   // ծանուցումից (sw.js postMessage) → «Հաճախորդների հարցեր»
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => {
@@ -259,7 +276,15 @@
     ME = me;
     if (location.hash === '#chat') history.replaceState(null, '', location.pathname);
     const wantWA = location.hash === '#wa';
-    try { await showList(me); if (wantWA && WA) await showWA(me); else if (wantWA) history.replaceState(null, '', location.pathname); } catch (e) { app.innerHTML = `<div class="login"><p class="msgline">${esc(e.message)}</p><button class="btn pri" onclick="location.reload()">Նորից</button></div>`; }
+    const ph = location.hash.match(/^#(drivers|couriers|p\/(taxi|dlv)\/.+)$/);
+    try {
+      if (ph) {
+        const park = ph[2] || (ph[1] === 'couriers' ? 'dlv' : 'taxi');
+        if (ph[2]) { const card = location.hash; history.replaceState(null, '', location.pathname + (park === 'dlv' ? '#couriers' : '#drivers')); history.pushState({ p: 1 }, '', card); }
+        await route();
+      } else { await showList(me); if (wantWA && WA) await showWA(me); else if (wantWA) history.replaceState(null, '', location.pathname); }
+      HWPeople.resumePending();
+    } catch (e) { app.innerHTML = `<div class="login"><p class="msgline">${esc(e.message)}</p><button class="btn pri" onclick="location.reload()">Նորից</button></div>`; }
   }
   boot();
 })();
