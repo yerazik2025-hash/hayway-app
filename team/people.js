@@ -112,6 +112,7 @@ window.HWPeople = (function () {
     const rows = R.data || [], more = rows.length > st.limit;
     if (!rows.length) {
       const e = st.q ? '<b>Ոչինչ չգտնվեց</b>Փորձիր այլ անուն կամ համար։'
+        : st.filter === 'today' && HOME[park] && HOME[park].dayoff ? '<b>Կիրակի է՝ հանգստյան օր</b>Զանգերը կշարունակվեն երկուշաբթի։ Կիրակիի համար պլան չի կազմվում։'
         : st.filter === 'today' ? '<b>Այսօրվա զանգերն արված են</b>Նոր զանգ պլանավորվելիս կհայտնվի այստեղ։'
         : st.filter === 'called' ? '<b>Այսօր դեռ զանգ չկա</b>' : '<b>Այստեղ դեռ ոչ ոք չկա</b>';
       box.innerHTML = `<p class="pp-empty">${e}</p>`; return;
