@@ -315,7 +315,8 @@ window.HWPeople = (function () {
       <div class="pp-lab">Ինչ ասաց (կարճ)</div><textarea class="pp-note" id="ppn" rows="2" placeholder="Օրինակ՝ մեքենան վերանորոգման մեջ է, երկուշաբթի կսկսի"></textarea>
       <div class="pp-lab" id="ppnl">Հաջորդ զանգը</div><div class="pp-next" id="ppnx">${NEXT.map(([k, l]) => `<button type="button" class="wa-chip${k === 'auto' ? ' on' : ''}" data-n="${k}">${l}</button>`).join('')}</div>
       <div class="pp-err" id="pperr"></div>
-      <button type="button" class="wa-sh-b" id="ppsave">Պահել</button><button type="button" class="wa-sh-b gray" id="pplater">Հետո նշեմ</button>`);
+      <button type="button" class="wa-sh-b" id="ppsave">Պահել</button><button type="button" class="wa-sh-b gray" id="pplater">Հետո նշեմ</button>
+      ${Date.now() - p.t0 < 25 * 60e3 ? '<button type="button" class="wa-sh-b gray" id="ppcancel" style="background:transparent;color:#C62828">Չզանգեցի (սխալմամբ սեղմեցի)</button>' : ''}`);
     const paintNx = () => { const a = sh.querySelector('[data-n="auto"]'); a.textContent = oc ? 'Ավտոմատ՝ ' + AUTO[oc] : 'Ավտոմատ'; sh.querySelectorAll('[data-n]').forEach((b) => b.classList.toggle('on', b.dataset.n === nx)); };
     sh.onclick = async (e) => {
       const d = e.target.closest('[data-d]');
@@ -325,6 +326,13 @@ window.HWPeople = (function () {
       const n = e.target.closest('[data-n]');
       if (n) { nx = n.dataset.n; paintNx(); return; }
       if (e.target.id === 'pplater') { closeSheet(); pending = null; savePending(); return; }
+      if (e.target.id === 'ppcancel') {
+        e.target.disabled = true;
+        await sb.rpc('people_call_cancel', { p_call: p.id });
+        closeSheet(); pending = null; savePending();
+        if (document.getElementById('pppage') && CARD && CARD.id === p.pid) reloadCard();
+        return;
+      }
       if (e.target.id === 'ppsave') {
         const note = document.getElementById('ppn').value.trim(), err = document.getElementById('pperr');
         if (!oc) { err.textContent = 'Ընտրիր, թե ինչ եղավ զանգը'; return; }
