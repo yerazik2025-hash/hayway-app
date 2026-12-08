@@ -542,7 +542,19 @@ function toast(text) {
     const session = (await sb.auth.getSession()).data.session;
     if (!session) return renderLogin();
     // 05.11 (db6). աշխատակիցը (role staff) այստեղ ոչինչ չի տեսնում → իր չատը՝ team/ էջում
-    if (roleOf !== session.user.email) { roleOf = session.user.email; const { data: tm } = await sb.rpc('team_me'); isStaff = !!(tm && tm.role === 'staff'); }
+    // 08.12 (Գարիկ. «կախում է, ուշ է բացվում»). դերը հիշվում է այս սարքում → բացելիս սերվերի պատասխանին չենք սպասում, ստուգում ենք ետևում
+    if (roleOf !== session.user.email) {
+      roleOf = session.user.email;
+      const rk = 'hw_role:' + roleOf;
+      let saved = null; try { saved = localStorage.getItem(rk); } catch (e) {}
+      const chk = sb.rpc('team_me').then(({ data: tm, error }) => {
+        if (error) return;
+        const r = (tm && tm.role) || '';
+        try { localStorage.setItem(rk, r); } catch (e) {}
+        if ((r === 'staff') !== isStaff) { isStaff = r === 'staff'; render(); }
+      });
+      if (saved === null) await chk; else isStaff = saved === 'staff';
+    }
     if (isStaff) { location.replace('team/'); return; }
     const path = (location.hash || '#/').slice(1).split('?')[0];
     const [, seg = '', arg = ''] = path.split('/');
@@ -3249,5 +3261,15 @@ function toast(text) {
   // ───────── Սկիզբ ─────────
   window.HW = { sb, rpc, render, invalidate, cache, DOCK, I, todayLong, pending: () => pendingCount, unread: () => unreadCount, unreadPull };   // DOCK…pending՝ desktop.js-ի մենյուի համար (03.11)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // 08.12. sw.js-ը էջը տալիս է պահածից, իսկ նոր տարբերակը բերում ետևում ու ասում {upd:1} → թարմացնում ենք, երբ ոչինչ չի գրվում.
+  // անմիջապես՝ եթե հենց նոր է բացվել, թե չէ՝ հաջորդ անգամ, երբ հավելվածը նորից բացեն
+  let updWait = false;
+  const updNow = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false; location.reload(); return true; };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => {
+    if (!e.data || !e.data.upd) return;
+    if (performance.now() < 12000 && updNow()) return;
+    updWait = true;
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && updWait) updNow(); });
   render();
 })();

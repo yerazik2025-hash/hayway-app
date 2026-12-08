@@ -257,6 +257,15 @@
     const go = e.data && e.data.go;
     if (ME && WA !== null && go && String(go).includes('#wa')) { history.pushState({ wa: 1 }, '', '#wa'); showWA(ME).catch(() => {}); }
   });
+  // 08.12. նոր տարբերակ (sw.js → {upd:1}) — թարմացնել, երբ ոչինչ չի գրվում (հենց բացվելիս կամ հաջորդ բացելիս)
+  let updWait = false;
+  const updNow = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false; location.reload(); return true; };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => {
+    if (!e.data || !e.data.upd) return;
+    if (performance.now() < 12000 && updNow()) return;
+    updWait = true;
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && updWait) updNow(); });
   let ME = null;
 
   async function boot() {
