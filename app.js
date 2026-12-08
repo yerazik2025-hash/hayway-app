@@ -879,21 +879,36 @@ function toast(text) {
     if (siBlocked) why = 'loop';
     else if (location.hostname !== SI_HOST) {
       // 08.12 ուշ. Գարիկի iPhone-ի HayWay-ը GitHub-ի հասցեից է (yerazik2025-hash.github.io/hayway-app) — այնտեղ /si չկա (404 → «չպատասխանեց»)։
-      // SI-ն բացվում է hayway.robi.am-ում՝ ձևով (token-ը ձևի մարմնում, ոչ հասցեում). worker-ը ստուգում է, դնում cookie, բացում չատը; «‹»-ը բերում է այստեղ
-      try {
-        let s = (await sb.auth.getSession()).data.session;
-        if (s && s.expires_at && s.expires_at * 1000 - Date.now() < 120000) s = (await sb.auth.refreshSession()).data.session || s;
-        const f = document.createElement('form');
-        f.method = 'POST'; f.action = 'https://' + SI_HOST + '/si/open'; f.style.display = 'none';
-        for (const [n, v] of [['t', s ? s.access_token : ''], ['ret', location.origin + location.pathname]]) {
-          const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i);
-        }
-        document.body.appendChild(f);
-        history.replaceState(null, '', siFrom);   // վերադառնալիս՝ նախորդ էկրանը, ոչ նորից SI
-        f.submit();
-        setTimeout(() => { f.remove(); render(); }, 1500);   // iOS-ը կարող է բացել վերևից առանձին պատուհանով. ետևում հավելվածը՝ իր տեղում
-        return;
-      } catch (e) { why = 'net'; }
+      // hayway.robi.am-ով բացելը iPhone-ը ցույց էր տալիս կայքի պատուհանով (Գարիկ. «մերինների պես չի բացվում, կայքա տանում») →
+      // հիմա չատը բացվում է ԱՅՍ հասցեի si.html էջում՝ հավելվածի ներսում. բանալին (90 օր) hw_si_t, /si/ticket-ից (տիրոջ token-ով)
+      if (/[?&]e=1/.test(location.hash)) why = 'srv';   // si.html-ը չկարողացավ բերել չատը
+      else {
+        try {
+          let t = ''; try { t = localStorage.getItem('hw_si_t') || ''; } catch (x) {}
+          const m = t.match(/^(\d{10,13})\./);
+          if (!m || +m[1] < Date.now() + 86400e3) {
+            t = '';
+            const go = async () => {
+              let s = (await sb.auth.getSession()).data.session;
+              if (s && s.expires_at && s.expires_at * 1000 - Date.now() < 120000) s = (await sb.auth.refreshSession()).data.session || s;
+              return fetch('https://' + SI_HOST + '/si/ticket', { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { authorization: 'Bearer ' + (s ? s.access_token : '') } });
+            };
+            let r = await go();
+            if (r.status === 403) { await sb.auth.refreshSession().catch(() => {}); r = await go(); }
+            if (r.ok) {
+              const nt = ((await r.json()) || {}).t || '';
+              try { localStorage.setItem('hw_si_t', nt); if (localStorage.getItem('hw_si_t') === nt) t = nt; } catch (x) {}
+              if (!t) why = 'srv';   // պահել չստացվեց → si.html-ը բանալի չի գտնի (պտույտ չանել)
+            } else why = r.status === 403 ? 'owner' : 'srv';
+          }
+          if (t && !why) {
+            if ((location.hash || '').split('?')[0] !== '#/si') return;   // մինչ սպասում էր, ուրիշ բաժին գնաց
+            history.replaceState(null, '', siFrom);   // «‹»-ով վերադառնալիս՝ նախորդ էկրանը, ոչ նորից SI
+            location.assign('si.html');
+            return;
+          }
+        } catch (e) { why = 'net'; }
+      }
     } else {
       try { sessionStorage.setItem('hw_si_try', String(Date.now())); } catch (e) {}
       const go = async () => {
@@ -911,8 +926,10 @@ function toast(text) {
     if ((location.hash || '').split('?')[0] !== '#/si') return;   // մինչ սպասում էր, Երազը ուրիշ բաժին գնաց
     mount({ title: 'Քվանտային SI', tab: 'si', compact: true }, page(emptyState(I.ai, 'SI-ն չբացվեց', T[why] || T.srv, '<button type="button" class="btn pri" id="siRetry">Նորից փորձել</button>')));
     const b = document.getElementById('siRetry');
-    if (b) b.onclick = () => { siBlocked = false; try { sessionStorage.removeItem('hw_si_try'); } catch (e) {} render(); };
+    if (b) b.onclick = () => { siBlocked = false; try { sessionStorage.removeItem('hw_si_try'); } catch (e) {} if (location.hash !== '#/si') history.replaceState(null, '', '#/si'); render(); };
   });
+  // si.html-ից «‹»-ով (history.back) վերադառնալիս iPhone-ը կարող է ցույց տալ պահված էջը՝ SI-ի պտտվող նշանով → նորից գծել ընթացիկ էկրանը
+  window.addEventListener('pageshow', (e) => { if (e.persisted && app.querySelector('.top') && !(location.hash || '').startsWith('#/si')) render(); });
   route('/sections', async () => {
     lastTab = 'sections';
     const [h, lr, geo, riv, dv] = await Promise.all([rpc('app_home'), sb.from('channels').select('status,summary').eq('id', 'listam').maybeSingle(), rpc('app_geo').catch(() => null), rpc('app_rivals').catch(() => null), rpc('app_dlv').catch(() => null)]);

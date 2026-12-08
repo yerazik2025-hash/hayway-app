@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0B0E">
+<meta name="robots" content="noindex">
+<title>Քվանտային SI</title>
+<!-- 08.12.2026 (Գարիկ. «մերինների պես չի բացվում, կայքա տանում»). Գարիկի iPhone-ի HayWay-ը ավելացված է GitHub-ի հասցեից
+     (yerazik2025-hash.github.io/hayway-app). hayway.robi.am/si-ն ուրիշ կայք է → iPhone-ը բացում էր կայքի պատուհանով։
+     Հիմա SI-ի չատը բացվում է ՀԵՆՑ ԱՅՍ հասցեում (նույն հավելվածի ներսում). էջը բերում ենք worker-ից (/si/shell, բանալին՝ x-si),
+     ու գրում այստեղ. չատի խոսքը գնում է hayway.robi.am/si/api-ին (worker hw-si, CORS միայն այս հասցեի համար)։
+     Բանալին (90 օր) դնում է app.js-ը (#/si → /si/ticket)։ Չստացվեց → ետ հավելված, #/si?e=1 (սխալի էկրանը՝ «Նորից փորձել»)։ -->
+<style>
+  html, body { margin: 0; height: 100%; background: #0A0B0E; }
+  .sp { position: fixed; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+        border: 3px solid rgba(255,255,255,.15); border-top-color: #5CE1FF; animation: r .8s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="sp"></div>
+<script>
+(async function () {
+  var home = new URL('./', location.href).href;
+  var fail = function () { try { localStorage.removeItem('hw_si_t'); } catch (e) {} location.replace(home + '#/si?e=1'); };
+  var t = '';
+  try { t = localStorage.getItem('hw_si_t') || ''; } catch (e) {}
+  var m = t.match(/^(\d{10,13})\.[A-Za-z0-9_-]{43}$/);
+  if (!m || +m[1] < Date.now() + 60000) { location.replace(home + '#/si'); return; }   // բանալի չկա → app.js-ը կվերցնի
+  try {
+    var r = await fetch('https://hayway.robi.am/si/shell', { headers: { 'x-si': t }, cache: 'no-store', credentials: 'omit' });
+    if (!r.ok) return fail();
+    var html = await r.text();
+    document.open(); document.write(html); document.close();
+  } catch (e) { fail(); }
+})();
+</script>
+</body>
+</html>
