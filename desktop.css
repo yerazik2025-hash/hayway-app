@@ -62,6 +62,9 @@
 .dk-item svg.i{color:var(--text3);transition:color .15s}
 .dk-item.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
 .dk-item.on svg.i{color:var(--acc)}
+/* 08.12 Քվանտային SI. փոքր մուգ գունդ՝ ներքևի SI կոճակի պես */
+.dk-si{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#24315E 0%,#111a38 48%,#070A16 100%);box-shadow:0 0 0 1px rgba(92,225,255,.25)}
+.dk-si .sig{width:17px;height:17px;display:block;overflow:visible}
 /* ծալված մենյու. միայն պատկերակներ, անունը՝ #dkTip-ով */
 @media (max-width:1679px){
   :root.dk-ai #dkSide{padding:16px 10px 12px;align-items:center}

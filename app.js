@@ -136,7 +136,7 @@ function toast(text) {
   let unreadCount = 0, unreadBusy = false;
   const unreadTxt = (n) => (n > 99 ? '99+' : String(n));
   function unreadPaint() {
-    const g = app.querySelector('.dock .gthb');
+    const g = app.querySelector('.dock .gthb:not(.si)');
     if (g) {
       let b = g.querySelector('.badge');
       if (unreadCount && !b) { b = document.createElement('span'); b.className = 'badge'; g.appendChild(b); }
@@ -166,10 +166,19 @@ function toast(text) {
   const SUB = { quality: ['#/settings', 'Կարգավորում'], terms: ['#/settings', 'Կարգավորում'], tasks: ['#/garik', 'GTH'] };
   const hashParts = () => (location.hash || '#/').slice(1).split('?')[0].split('/');
   let chatBack = '#/';
+  // 08.12 (Գարիկ. «քվ էս այը ինչպես իմն է դրված՝ Երազի հավելվածում, իր բաժանորդագրությամբ, իր համակարգչին միացնելով»).
+  // SI կոճակը՝ նույնը, ինչ gth.robi.am/v2-ում (ai-biznes/app/public/v2/shell.js SI_SVG), GTH կոճակի աջում. GTH-ը մնում է («Այո»-ի քարտերը)
+  const SI_SVG = `<svg class="sig" viewBox="598 298 392 392" aria-hidden="true"><defs><clipPath id="ndband"><rect x="-50" y="0" width="1200" height="300"/></clipPath>
+<clipPath id="ndup"><rect x="-1500" y="-2000" width="3000" height="1989" transform="translate(790 123) rotate(-7)"/></clipPath>
+<clipPath id="nddn"><rect x="-1500" y="11" width="3000" height="2000" transform="translate(790 123) rotate(-7)"/></clipPath>
+<filter id="ndg" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="ndgd" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="12"/></filter>
+<radialGradient id="ndcore"><stop offset="0" stop-color="#DFFAFF"/><stop offset=".55" stop-color="#DFFAFF"/><stop offset=".56" stop-color="#5CE1FF"/><stop offset="1" stop-color="#5CE1FF"/></radialGradient>
+<linearGradient id="ndrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".10"/></linearGradient></defs><g transform="translate(-6.9 369.5) scale(0.9500)"><g transform="translate(632 300) scale(1.07) translate(-632 -300)"><g clip-path="url(#nddn)"><path d="M793.5 56.7A67 56 0 1 0 738.0 144.0A74 62 0 1 1 676.7 240.7" fill="none" stroke="#F5F7FA" stroke-width="64"/><rect x="888" y="-29" width="64" height="329" fill="#F5F7FA"/></g><g transform="translate(21.6 -7.2)"><g class="siup" clip-path="url(#ndup)"><path d="M793.5 56.7A67 56 0 1 0 738.0 144.0A74 62 0 1 1 676.7 240.7" fill="none" stroke="#F5F7FA" stroke-width="64"/><rect x="888" y="-29" width="64" height="329" fill="#F5F7FA"/><rect class="sicap" x="888" y="-29" width="64" height="24" fill="#5CE1FF"/></g></g><g transform="translate(790 123) rotate(-7)"><rect x="-165.0" y="-7" width="330" height="14" class="siglow" fill="#5CE1FF" opacity=".13" filter="url(#ndg)"/><rect class="siln" x="-165.0" y="-3.6" width="330" height="7.2" rx="3.6" fill="#5CE1FF"/></g></g></g></svg>`;
   function tabbar() {
     const s = hashParts()[1] || '';
     return `<nav class="dock"><div class="strip"><div class="track"><i class="glass" aria-hidden="true"></i>${DOCK.map(([k, ic, l]) => `<a class="tab${k === s ? ' on' : ''}" href="#/${k}" draggable="false"><span class="ic">${ic}</span><span>${l}</span></a>`).join('')}</div></div>
-      <a class="gthb" href="#/garik" aria-label="GTH օգնական"><img src="GTH-AGENCY-logo-SAFE.svg" width="46" height="24" alt="GTH logo"><span class="cue"><i></i><i></i><i></i></span>${unreadCount ? `<span class="badge">${unreadTxt(unreadCount)}</span>` : ''}</a></nav>`;
+      <a class="gthb" href="#/garik" aria-label="GTH օգնական"><img src="GTH-AGENCY-logo-SAFE.svg" width="46" height="24" alt="GTH logo"><span class="cue"><i></i><i></i><i></i></span>${unreadCount ? `<span class="badge">${unreadTxt(unreadCount)}</span>` : ''}</a><a class="gthb si" href="#/si" aria-label="Քվանտային SI">${SI_SVG}</a></nav>`;
   }
   // o: { title, sub, tab, back:[href,label], right, compact, after }
   function frame(o, body) {
@@ -232,7 +241,7 @@ function toast(text) {
       nd.replaceWith(keep);
       const fresh = [...nd.querySelectorAll('.tab')];
       keep.querySelectorAll('.tab').forEach((t, i) => { t.classList.toggle('on', fresh[i].classList.contains('on')); t.querySelector('.ic').innerHTML = fresh[i].querySelector('.ic').innerHTML; });
-      keep.querySelector('.gthb').innerHTML = nd.querySelector('.gthb').innerHTML;
+      keep.querySelector('.gthb:not(.si)').innerHTML = nd.querySelector('.gthb:not(.si)').innerHTML;
       const tr = keep.querySelector('.track'), on = tr.querySelector('.tab.on');
       if (on) reveal(tr, on, true);
       glassPlace(tr, on, true);
@@ -849,6 +858,41 @@ function toast(text) {
   }
 
   // ───────── Բաժիններ ─────────
+  // ───────── Քվանտային SI (08.12). hayway.robi.am/si = worker hw-si (05 Ծրագրային նախագծեր/si-hayway). նախ /si/open-ը ստուգում է,
+  // որ սա ՏԵՐՆ է (Supabase-ի մուտքը + team_me = owner) ու դնում 90 օրվա cookie, հետո բացվում է չատը. գրածը գնում է Երազի համակարգչի Claude-ին
+  const bootSi = (location.hash || '').startsWith('#/si');   // worker-ը առանց cookie-ի ետ է ուղարկում /#/si → նույն պտույտը երկրորդ անգամ չանել
+  // render()-ը բացելիս 2 անգամ է աշխատում (մուտքի իրադարձությունն էլ) → «կանգնիր»-ը հիշվում է, մինչև Երազը ուրիշ բաժին գնա կամ «Նորից փորձել» սեղմի
+  let siChecked = false, siBlocked = false;
+  window.addEventListener('hashchange', () => { if (!(location.hash || '').startsWith('#/si')) siBlocked = false; });
+  route('/si', async () => {
+    lastTab = 'si';
+    mount({ title: 'Քվանտային SI', tab: 'si', compact: true }, page('<div class="loading" style="height:50vh"><span class="spin"></span></div>'));
+    let why = '';
+    if (bootSi && !siChecked) {
+      siChecked = true;
+      let last = 0; try { last = Number(sessionStorage.getItem('hw_si_try')) || 0; } catch (e) {}
+      if (Date.now() - last < 20000) siBlocked = true;
+    }
+    if (siBlocked) why = 'loop';
+    else {
+      try { sessionStorage.setItem('hw_si_try', String(Date.now())); } catch (e) {}
+      const go = async () => {
+        const s = (await sb.auth.getSession()).data.session;
+        return fetch('/si/open', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { authorization: 'Bearer ' + (s ? s.access_token : '') } });
+      };
+      try {
+        let r = await go();
+        if (r.status === 403) { await sb.auth.refreshSession().catch(() => {}); r = await go(); }
+        if (r.ok) { location.replace('/si'); return; }
+        why = r.status === 403 ? 'owner' : 'srv';
+      } catch (e) { why = 'net'; }
+    }
+    const T = { owner: 'SI-ն բացվում է միայն սեփականատիրոջ մուտքով։', net: 'Ինտերնետը թույլ է։ Փորձիր նորից։', srv: 'SI-ն հիմա չպատասխանեց։ Փորձիր նորից։', loop: 'SI-ն չբացվեց։ Փորձիր նորից։' };
+    if ((location.hash || '').split('?')[0] !== '#/si') return;   // մինչ սպասում էր, Երազը ուրիշ բաժին գնաց
+    mount({ title: 'Քվանտային SI', tab: 'si', compact: true }, page(emptyState(I.ai, 'SI-ն չբացվեց', T[why] || T.srv, '<button type="button" class="btn pri" id="siRetry">Նորից փորձել</button>')));
+    const b = document.getElementById('siRetry');
+    if (b) b.onclick = () => { siBlocked = false; try { sessionStorage.removeItem('hw_si_try'); } catch (e) {} render(); };
+  });
   route('/sections', async () => {
     lastTab = 'sections';
     const [h, lr, geo, riv, dv] = await Promise.all([rpc('app_home'), sb.from('channels').select('status,summary').eq('id', 'listam').maybeSingle(), rpc('app_geo').catch(() => null), rpc('app_rivals').catch(() => null), rpc('app_dlv').catch(() => null)]);
@@ -3259,7 +3303,7 @@ function toast(text) {
   }));
 
   // ───────── Սկիզբ ─────────
-  window.HW = { sb, rpc, render, invalidate, cache, DOCK, I, todayLong, pending: () => pendingCount, unread: () => unreadCount, unreadPull };   // DOCK…pending՝ desktop.js-ի մենյուի համար (03.11)
+  window.HW = { sb, rpc, render, invalidate, cache, DOCK, I, SI_SVG, todayLong, pending: () => pendingCount, unread: () => unreadCount, unreadPull };   // DOCK…pending՝ desktop.js-ի մենյուի համար (03.11)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   // 08.12. sw.js-ը էջը տալիս է պահածից, իսկ նոր տարբերակը բերում ետևում ու ասում {upd:1} → թարմացնում ենք, երբ ոչինչ չի գրվում.
   // անմիջապես՝ եթե հենց նոր է բացվել, թե չէ՝ հաջորդ անգամ, երբ հավելվածը նորից բացեն

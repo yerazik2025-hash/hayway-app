@@ -161,6 +161,19 @@ body.kb .dock { display: none; }
 .gthb:active { transform: scale(.93); }
 /* 05.11 ԿԱ 5 (Դավիթի .tab-ai .cnt)՝ օգնականի նոր նամակների թիվը, կոճակի վերևի աջ անկյունում (լոգոն չի ծածկվում) */
 .gthb .badge { top: 0; right: 0; left: auto; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; font-size: 12px; border: 2px solid var(--surface2); box-sizing: content-box; pointer-events: none; }
+/* 08.12 Քվանտային SI կոճակ՝ gth.robi.am/v2-ի նույնը (ai-biznes/app/public/v2/shell.css) */
+.gthb.si{background:radial-gradient(circle at 35% 28%,#24315E 0%,#111a38 48%,#070A16 100%);box-shadow:0 8px 22px rgba(4,8,30,.45),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 6px rgba(0,0,0,.45),0 0 0 1px rgba(92,225,255,.18)}
+.gthb.si::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 120%,rgba(92,225,255,.22),transparent 60%)}
+.gthb.si .sig{width:44px;height:44px;display:block;overflow:visible}
+.gthb.si .siup{animation:siq 5.2s cubic-bezier(.5,0,.2,1) infinite}
+.gthb.si .siln{animation:sil 5.2s ease-in-out infinite}
+.gthb.si .siglow{animation:sig 5.2s ease-in-out infinite}
+.gthb.si .sicap{animation:sic 5.2s ease-in-out infinite}
+@keyframes siq{0%,64%,100%{transform:translate(0,0)}70%{transform:translate(16px,-11px)}78%{transform:translate(-5px,3px)}86%{transform:translate(0,0)}}
+@keyframes sil{0%,60%,100%{fill:#5CE1FF}70%{fill:#FFFFFF}}
+@keyframes sig{0%,60%,100%{opacity:.13}70%{opacity:.75}}
+@keyframes sic{0%,60%,100%{fill:#5CE1FF}70%{fill:#E9FDFF}}
+@media (prefers-reduced-motion:reduce){.gthb.si .siup,.gthb.si .siln,.gthb.si .siglow,.gthb.si .sicap{animation:none}}
 /* GTH էջը. «Այո»-ի, հիշեցումների ու ծանուցումների քարտերը՝ զրույցից վերև */
 .page.gthc { padding: 8px 16px 6px; gap: 14px; }
 
@@ -510,7 +523,7 @@ body.kb .composer .rec { padding-bottom: 10px; }
   .lt { padding-left: 16px; padding-right: 16px; }
   .chips { margin: 0 -16px; padding: 0 16px; }
   .tab { width: 74px; padding: 0 1px; font-size: 11px; letter-spacing: -.01em; }
-  .gthb { width: 60px; height: 60px; } .gthb img { width: 42px; }
+  .gthb { width: 60px; height: 60px; } .gthb img { width: 42px; } .gthb.si .sig { width: 41px; height: 41px; }
   .dock { gap: 8px; padding-left: 10px; padding-right: 10px; }
   .hc { padding-left: 16px; padding-right: 16px; } .d14, .dayh { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
   button.dayh { width: calc(100% + 32px); } .dtab { margin-left: -16px; margin-right: -16px; } .dtab .cell, .dt-c { padding-left: 16px; padding-right: 16px; }
