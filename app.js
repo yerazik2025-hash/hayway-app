@@ -128,7 +128,7 @@ function toast(text) {
 
   // ───────── Շրջանակ (ԿԱ 2-ի պատյան, 03.11.2026) ─────────
   // Ներքևում՝ պարկի ԲՈԼՈՐ բաժինները մեկ սահող շարքում (Գարիկ. «ինչպես իմ հավելվածինը»՝ gth.robi.am/v2, iOS 26-ի Telegram-ի պես),
-  // աջում՝ GTH կոճակը → Գարիկ (օգնականը)։ Աղյուսակով «Բոլորը»՝ վերևի կոճակով (#/sections)։
+  // աջում՝ Քվանտային SI-ն (08.12; GTH օգնականը՝ «Բոլորը»-ում)։ Աղյուսակով «Բոլորը»՝ վերևի կոճակով (#/sections)։
   // Վերևում՝ HayWay-ի փոքր լոգոն ու անունը. բիզնեսի իր գույնը չկա (ԿԱ 2-ի կանոն)։
   let pendingCount = 0;
   // 05.11 ԿԱ 5 (Դավիթի ai.unread, Գարիկ. «կետ չէ, թիվ»)՝ GTH կոճակի վրա օգնականի ՆՈՐ նամակների թիվը (պատասխան, հիշեցում, հսկում, թիմի պատասխան, ծանուցում),
@@ -136,7 +136,7 @@ function toast(text) {
   let unreadCount = 0, unreadBusy = false;
   const unreadTxt = (n) => (n > 99 ? '99+' : String(n));
   function unreadPaint() {
-    const g = app.querySelector('.dock .gthb:not(.si)');
+    const g = app.querySelector('.gcell[href="#/garik"]');   // 08.12 ուշ. GTH-ը ներքևից հանված է → թիվը «Բոլորը»-ի GTH-ի վրա
     if (g) {
       let b = g.querySelector('.badge');
       if (unreadCount && !b) { b = document.createElement('span'); b.className = 'badge'; g.appendChild(b); }
@@ -178,7 +178,7 @@ function toast(text) {
   function tabbar() {
     const s = hashParts()[1] || '';
     return `<nav class="dock"><div class="strip"><div class="track"><i class="glass" aria-hidden="true"></i>${DOCK.map(([k, ic, l]) => `<a class="tab${k === s ? ' on' : ''}" href="#/${k}" draggable="false"><span class="ic">${ic}</span><span>${l}</span></a>`).join('')}</div></div>
-      <a class="gthb" href="#/garik" aria-label="GTH օգնական"><img src="GTH-AGENCY-logo-SAFE.svg" width="46" height="24" alt="GTH logo"><span class="cue"><i></i><i></i><i></i></span>${unreadCount ? `<span class="badge">${unreadTxt(unreadCount)}</span>` : ''}</a><a class="gthb si" href="#/si" aria-label="Քվանտային SI">${SI_SVG}</a></nav>`;
+      <a class="gthb si" href="#/si" aria-label="Քվանտային SI">${SI_SVG}</a></nav>`;   // 08.12 ուշ (Գարիկ. «ինչու է 2 հատ կոճակ, մենակ էս այը հերիք է»)՝ GTH-ը «Բոլորը»-ում է
   }
   // o: { title, sub, tab, back:[href,label], right, compact, after }
   function frame(o, body) {
@@ -241,7 +241,6 @@ function toast(text) {
       nd.replaceWith(keep);
       const fresh = [...nd.querySelectorAll('.tab')];
       keep.querySelectorAll('.tab').forEach((t, i) => { t.classList.toggle('on', fresh[i].classList.contains('on')); t.querySelector('.ic').innerHTML = fresh[i].querySelector('.ic').innerHTML; });
-      keep.querySelector('.gthb:not(.si)').innerHTML = nd.querySelector('.gthb:not(.si)').innerHTML;
       const tr = keep.querySelector('.track'), on = tr.querySelector('.tab.on');
       if (on) reveal(tr, on, true);
       glassPlace(tr, on, true);
@@ -862,8 +861,12 @@ function toast(text) {
   // որ սա ՏԵՐՆ է (Supabase-ի մուտքը + team_me = owner) ու դնում 90 օրվա cookie, հետո բացվում է չատը. գրածը գնում է Երազի համակարգչի Claude-ին
   const bootSi = (location.hash || '').startsWith('#/si');   // worker-ը առանց cookie-ի ետ է ուղարկում /#/si → նույն պտույտը երկրորդ անգամ չանել
   // render()-ը բացելիս 2 անգամ է աշխատում (մուտքի իրադարձությունն էլ) → «կանգնիր»-ը հիշվում է, մինչև Երազը ուրիշ բաժին գնա կամ «Նորից փորձել» սեղմի
-  let siChecked = false, siBlocked = false;
-  window.addEventListener('hashchange', () => { if (!(location.hash || '').startsWith('#/si')) siBlocked = false; });
+  let siChecked = false, siBlocked = false, siFrom = '#/';
+  const SI_HOST = 'hayway.robi.am';
+  window.addEventListener('hashchange', (e) => {
+    if (!(location.hash || '').startsWith('#/si')) siBlocked = false;
+    try { const h = new URL(e.oldURL).hash; if (h && !h.startsWith('#/si')) siFrom = h; } catch (x) {}
+  });
   route('/si', async () => {
     lastTab = 'si';
     mount({ title: 'Քվանտային SI', tab: 'si', compact: true }, page('<div class="loading" style="height:50vh"><span class="spin"></span></div>'));
@@ -874,7 +877,24 @@ function toast(text) {
       if (Date.now() - last < 20000) siBlocked = true;
     }
     if (siBlocked) why = 'loop';
-    else {
+    else if (location.hostname !== SI_HOST) {
+      // 08.12 ուշ. Գարիկի iPhone-ի HayWay-ը GitHub-ի հասցեից է (yerazik2025-hash.github.io/hayway-app) — այնտեղ /si չկա (404 → «չպատասխանեց»)։
+      // SI-ն բացվում է hayway.robi.am-ում՝ ձևով (token-ը ձևի մարմնում, ոչ հասցեում). worker-ը ստուգում է, դնում cookie, բացում չատը; «‹»-ը բերում է այստեղ
+      try {
+        let s = (await sb.auth.getSession()).data.session;
+        if (s && s.expires_at && s.expires_at * 1000 - Date.now() < 120000) s = (await sb.auth.refreshSession()).data.session || s;
+        const f = document.createElement('form');
+        f.method = 'POST'; f.action = 'https://' + SI_HOST + '/si/open'; f.style.display = 'none';
+        for (const [n, v] of [['t', s ? s.access_token : ''], ['ret', location.origin + location.pathname]]) {
+          const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i);
+        }
+        document.body.appendChild(f);
+        history.replaceState(null, '', siFrom);   // վերադառնալիս՝ նախորդ էկրանը, ոչ նորից SI
+        f.submit();
+        setTimeout(() => { f.remove(); render(); }, 1500);   // iOS-ը կարող է բացել վերևից առանձին պատուհանով. ետևում հավելվածը՝ իր տեղում
+        return;
+      } catch (e) { why = 'net'; }
+    } else {
       try { sessionStorage.setItem('hw_si_try', String(Date.now())); } catch (e) {}
       const go = async () => {
         const s = (await sb.auth.getSession()).data.session;
@@ -926,7 +946,7 @@ function toast(text) {
         gc('#/ads', I.target, 'b', 'Գովազդ', 'Meta · նմուշ'),
       ])}
       ${grid('Կառավարում', [
-        gc('#/garik', I.star, 'b', 'GTH', 'Օգնական'),
+        gc('#/garik', I.star, 'b', 'GTH', 'Օգնական', '', unreadCount ? unreadTxt(unreadCount) : ''),
         gc('#/settings', I.cfg, 's', 'Կարգավորում', 'միացումներ, մուտք'),
       ])}
       ${sec('Շուտով', group([
