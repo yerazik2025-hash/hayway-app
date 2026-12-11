@@ -864,7 +864,9 @@ function toast(text) {
   let siChecked = false, siBlocked = false, siFrom = '#/';
   // 11.12.2026. SI-ն սեփականատիրոջ Cloudflare-ում է (worker hayway-app, Garik\site-deploy\app-proxy), ոչ GTH-ի hw-si-ում։
   // app.haywaypark.am-ում՝ /si/open + /si; հին հասցեներից՝ /si/ticket + si.html (/si/shell)
-  const SI_HOST = 'app.haywaypark.am';
+  // 11.12 21:20. app.haywaypark.am-ը տան ինտերնետի սարքը դեռ «չկա» էր համարում (Երազ. «քվանտային SI-ն էլ իմ հետ կապ չունի») →
+  // SI-ն ամեն հասցեից բացվում է նույն worker-ի workers.dev հասցեով (/si/ticket + si.html → /si/shell). բանալին՝ hw_si_k (GTH-ի hw_si_t-ն ուրիշ է)
+  const SI_HOST = 'hayway-app.yerazik2025.workers.dev';
   window.addEventListener('hashchange', (e) => {
     if (!(location.hash || '').startsWith('#/si')) siBlocked = false;
     try { const h = new URL(e.oldURL).hash; if (h && !h.startsWith('#/si')) siFrom = h; } catch (x) {}
@@ -886,7 +888,7 @@ function toast(text) {
       if (/[?&]e=1/.test(location.hash)) why = 'srv';   // si.html-ը չկարողացավ բերել չատը
       else {
         try {
-          let t = ''; try { t = localStorage.getItem('hw_si_t') || ''; } catch (x) {}
+          let t = ''; try { t = localStorage.getItem('hw_si_k') || ''; } catch (x) {}
           const m = t.match(/^(\d{10,13})\./);
           if (!m || +m[1] < Date.now() + 86400e3) {
             t = '';
@@ -899,7 +901,7 @@ function toast(text) {
             if (r.status === 403) { await sb.auth.refreshSession().catch(() => {}); r = await go(); }
             if (r.ok) {
               const nt = ((await r.json()) || {}).t || '';
-              try { localStorage.setItem('hw_si_t', nt); if (localStorage.getItem('hw_si_t') === nt) t = nt; } catch (x) {}
+              try { localStorage.setItem('hw_si_k', nt); if (localStorage.getItem('hw_si_k') === nt) t = nt; } catch (x) {}
               if (!t) why = 'srv';   // պահել չստացվեց → si.html-ը բանալի չի գտնի (պտույտ չանել)
             } else why = r.status === 403 ? 'owner' : 'srv';
           }

@@ -4,7 +4,7 @@
 // Հիմա՝ «պահածից անմիջապես, թարմը՝ ետևում» (stale-while-revalidate). էկրանը բացվում է հեռախոսի հիշողությունից,
 // նոր տարբերակը բերվում է ետևում, ու եթե index.html-ը փոխվել է, էջին ասում ենք {upd:1} → app.js-ը թարմացնում է, երբ ապահով է։
 // Տվյալները (Supabase) այստեղ չեն պահվում. դրանք անցնում են ուղիղ։ /si/ (Քվանտային SI) — միշտ ցանցից։
-const VERSION = 'hw-v86';
+const VERSION = 'hw-v87';
 const EXT = 'hw-ext-1';   // supabase-ը vendor/-ում է; այստեղ՝ Google Fonts (տառատեսակները չեն փոխվում)
 const EXT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
