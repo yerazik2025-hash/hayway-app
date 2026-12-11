@@ -862,7 +862,9 @@ function toast(text) {
   const bootSi = (location.hash || '').startsWith('#/si');   // worker-ը առանց cookie-ի ետ է ուղարկում /#/si → նույն պտույտը երկրորդ անգամ չանել
   // render()-ը բացելիս 2 անգամ է աշխատում (մուտքի իրադարձությունն էլ) → «կանգնիր»-ը հիշվում է, մինչև Երազը ուրիշ բաժին գնա կամ «Նորից փորձել» սեղմի
   let siChecked = false, siBlocked = false, siFrom = '#/';
-  const SI_HOST = 'hayway.robi.am';
+  // 11.12.2026. SI-ն սեփականատիրոջ Cloudflare-ում է (worker hayway-app, Garik\site-deploy\app-proxy), ոչ GTH-ի hw-si-ում։
+  // app.haywaypark.am-ում՝ /si/open + /si; հին հասցեներից՝ /si/ticket + si.html (/si/shell)
+  const SI_HOST = 'app.haywaypark.am';
   window.addEventListener('hashchange', (e) => {
     if (!(location.hash || '').startsWith('#/si')) siBlocked = false;
     try { const h = new URL(e.oldURL).hash; if (h && !h.startsWith('#/si')) siFrom = h; } catch (x) {}

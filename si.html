@@ -9,7 +9,7 @@
 <!-- 08.12.2026 (Գարիկ. «մերինների պես չի բացվում, կայքա տանում»). Գարիկի iPhone-ի HayWay-ը ավելացված է GitHub-ի հասցեից
      (yerazik2025-hash.github.io/hayway-app). hayway.robi.am/si-ն ուրիշ կայք է → iPhone-ը բացում էր կայքի պատուհանով։
      Հիմա SI-ի չատը բացվում է ՀԵՆՑ ԱՅՍ հասցեում (նույն հավելվածի ներսում). էջը բերում ենք worker-ից (/si/shell, բանալին՝ x-si),
-     ու գրում այստեղ. չատի խոսքը գնում է hayway.robi.am/si/api-ին (worker hw-si, CORS միայն այս հասցեի համար)։
+     ու գրում այստեղ. չատի խոսքը գնում է app.haywaypark.am/si/api-ին (11.12-ից՝ սեփականատիրոջ worker hayway-app, CORS միայն այս հասցեի համար)։
      Բանալին (90 օր) դնում է app.js-ը (#/si → /si/ticket)։ Չստացվեց → ետ հավելված, #/si?e=1 (սխալի էկրանը՝ «Նորից փորձել»)։ -->
 <style>
   html, body { margin: 0; height: 100%; background: #0A0B0E; }
@@ -29,7 +29,7 @@
   var m = t.match(/^(\d{10,13})\.[A-Za-z0-9_-]{43}$/);
   if (!m || +m[1] < Date.now() + 60000) { location.replace(home + '#/si'); return; }   // բանալի չկա → app.js-ը կվերցնի
   try {
-    var r = await fetch('https://hayway.robi.am/si/shell', { headers: { 'x-si': t }, cache: 'no-store', credentials: 'omit' });
+    var r = await fetch('https://app.haywaypark.am/si/shell', { headers: { 'x-si': t }, cache: 'no-store', credentials: 'omit' });
     if (!r.ok) return fail();
     var html = await r.text();
     document.open(); document.write(html); document.close();
