@@ -956,6 +956,7 @@ function toast(text) {
       ${grid('Գումար', [
         gc('#/finance', I.money, 'g', 'Ֆինանս', `${short(w.commission)} · 7 օր`),
         gc('#/delivery', I.box, 't', 'Առաքում', dv && dv.connected ? `${fmt(dv.active7)} առաքիչ · 7 օր` : 'միանում է'),
+        gc('pay/', I.send, 'o', 'Փոխանցումներ', 'փորձնական'),   // 12.12 սեփական փոխանցման համակարգը (app/pay/, db\0065)
       ])}
       ${grid('Աճ', [
         gc('#/listam', I.mega, 'o', 'list.am', laNv, la && la.status !== 'ok' && la.status ? (la.status === 'off' ? 'neg' : 'warn') : ''),
