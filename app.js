@@ -142,7 +142,7 @@ function toast(text) {
       if (unreadCount && !b) { b = document.createElement('span'); b.className = 'badge'; g.appendChild(b); }
       if (b && !unreadCount) b.remove();
       else if (b && b.textContent !== unreadTxt(unreadCount)) b.textContent = unreadTxt(unreadCount);
-      g.setAttribute('aria-label', unreadCount ? `GTH օգնական · ${unreadCount} նոր` : 'GTH օգնական');
+      g.setAttribute('aria-label', unreadCount ? `Հայվեյ օգնական · ${unreadCount} նոր` : 'Հայվեյ օգնական');
     }
     if (window.HWD && HWD.paint) HWD.paint();
   }
@@ -163,7 +163,7 @@ function toast(text) {
   const DOCK = [['', I.home, 'Այսօր'], ['team', I.team, 'Թիմ'], ['listam', I.mega, 'list.am'], ['geo', I.ai, 'ChatGPT'], ['whatsapp', I.chat, 'WhatsApp'], ['reels', I.film, 'Ռիլեր'], ['ads', I.target, 'Գովազդ'], ['rivals', I.trophy, 'Մրցակիցներ'], ['drivers', I.users, 'Վարորդներ'], ['growth', I.userplus, 'Նորեկներ'],
     ['finance', I.money, 'Ֆինանս']];
   // ներքևում չեղած էջերի «Հետ»-ը
-  const SUB = { quality: ['#/settings', 'Կարգավորում'], terms: ['#/settings', 'Կարգավորում'], tasks: ['#/garik', 'GTH'] };
+  const SUB = { quality: ['#/settings', 'Կարգավորում'], terms: ['#/settings', 'Կարգավորում'], tasks: ['#/garik', 'Օգնական'] };
   const hashParts = () => (location.hash || '#/').slice(1).split('?')[0].split('/');
   let chatBack = '#/';
   // 08.12 (Գարիկ. «քվ էս այը ինչպես իմն է դրված՝ Երազի հավելվածում, իր բաժանորդագրությամբ, իր համակարգչին միացնելով»).
@@ -192,8 +192,8 @@ function toast(text) {
       : `<a class="brand" href="#/"><img src="icon.svg?v=9" width="36" height="36" alt=""><span><b>HayWay</b><small><i></i>${todayLong()}</small></span></a>`;
     const right = o.right !== undefined ? o.right : `<a class="ibtn ${hashParts()[1] === 'sections' ? 'on' : ''}" href="#/sections" aria-label="Բոլոր բաժինները">${I.grid}</a><button class="ibtn" id="refresh" aria-label="Թարմացնել">${I.refresh}</button>`;
     const large = o.compact ? '' : `<header class="lt"><h1>${o.title}</h1>${o.sub ? `<div class="st">${o.sub}</div>` : ''}</header>`;
-    // 04.11 (Գարիկ. «Գարիկ բառը ներսից հանի, թող GTH»). զրույցի վերևում՝ միայն GTH լոգոն
-    const ct = chat ? `<img src="GTH-AGENCY-logo-SAFE.svg" width="40" height="21" alt="GTH">` : o.title;
+    // 19.12.2026 (սեփականատեր. «Այո, հանիր»). զրույցի վերևում GTH լոգոյի փոխարեն՝ «Օգնական»
+    const ct = chat ? `<span class="ct-ai">Օգնական</span>` : o.title;
     return `<div class="top ${o.compact ? 'compact scrolled' : ''} ${back || chat ? '' : 'nb br'} ${chat ? 'chat-top' : ''}"><div class="top-in"><div class="l">${left}</div><div class="ct">${ct}</div><div class="r">${right}</div></div></div>
       <div class="scroll" id="sc">${large}${body}</div>${o.after || ''}${chat ? '' : tabbar()}`;
   }
@@ -779,10 +779,10 @@ function toast(text) {
     const ps = await pushState();
     const tgCard = Date.now() <= tgLater || ps.on || tgState.linked ? ''
       : ps.ok && !ps.denied ? sec('', `<div class="card tgcard">
-        <p><b>GTH-ի ծանուցումները՝ այս հեռախոսում</b><br><span class="meta">Պատասխանները կգան հեռախոսին։</span></p>
+        <p><b>Օգնականի ծանուցումները՝ այս հեռախոսում</b><br><span class="meta">Պատասխանները կգան հեռախոսին։</span></p>
         <div class="act-b"><button type="button" class="btn pri sm" data-pushon>Միացնել ծանուցումները</button><button type="button" class="btn sm gray" data-tglater>Հետո</button></div></div>`)
       : tgState.username ? sec('', `<div class="card tgcard">
-        <p><b>GTH-ի պատասխանները՝ Telegram-ում</b><br><span class="meta">«Այո»-ն կսեղմեք հենց Telegram-ում։</span></p>
+        <p><b>Օգնականի պատասխանները՝ Telegram-ում</b><br><span class="meta">«Այո»-ն կսեղմեք հենց Telegram-ում։</span></p>
         <div class="act-b"><button type="button" class="btn pri sm" data-tglink>Միացնել Telegram-ը</button><button type="button" class="btn sm gray" data-tglater>Հետո</button></div></div>`) : '';
     const html = `${notice}${hasQ ? '<section class="sec" id="qa"></section>' : ''}${apr}${tgCard}`;
     // 04.11 (Դավիթի «Ждут вас · N»). զրույցի վերևի նուրբ տողի համար՝ քանակը ու առաջինը
@@ -968,7 +968,7 @@ function toast(text) {
         gc('#/ads', I.target, 'b', 'Գովազդ', 'Meta · նմուշ'),
       ])}
       ${grid('Կառավարում', [
-        gc('#/garik', I.star, 'b', 'GTH', 'Օգնական', '', unreadCount ? unreadTxt(unreadCount) : ''),
+        gc('#/garik', I.star, 'b', 'Օգնական', 'Հայվեյ', '', unreadCount ? unreadTxt(unreadCount) : ''),
         gc('#/settings', I.cfg, 's', 'Կարգավորում', 'միացումներ, մուտք'),
       ])}
       ${sec('Շուտով', group([
@@ -1138,7 +1138,7 @@ function toast(text) {
         ${kpi('Հարց քեզ', fmt(ib.open_questions), '')}
         ${kpi('Դիմորդ', fmt(ib.applicants), '')}
       </div>`)}
-      ${sec('Ինչ գովազդենք', `<a class="btn pri full" href="#/garik?ask=${encodeURIComponent(ASK_PROMO)}">${I.star} GTH, առաջարկիր</a>`
+      ${sec('Ինչ գովազդենք', `<a class="btn pri full" href="#/garik?ask=${encodeURIComponent(ASK_PROMO)}">${I.star} Օգնական, առաջարկիր</a>`
         + ((pr.data || []).length ? group((pr.data || []).map((t) => cell({ href: '#/tasks', icon: I.trophy, color: 'o', t: esc(t.title), v: t.cost ? `<span class="tag warn">${esc(t.cost)}</span>` : '' })), 'ic') : ''))}
       ${sec('Վառոնկա', funnel)}
       ${sec('Մրցակիցներ', `<div class="kpis">
@@ -1408,7 +1408,7 @@ function toast(text) {
     const inv = L.map((p) => `<button type="button" class="btn sm gray" data-inv="${esc(p.email)}" data-name="${esc(p.name)}">Հրավեր ${esc(datHy(p.name))}</button>`).join('');
     const sc = mount({ title: 'Թիմ', tab: 'sections', back: ['#/sections', 'Բաժիններ'] }, page(L.length
       ? `${sec('', group(rows))}${(() => { try { return callsSummary(C); } catch (e) { return ''; } })()}${sec('', `<div class="tinv">${inv}</div><div id="tinvbox"></div>`, { foot: 'Հրավերը հղում է աշխատակցի հավելվածի համար՝ ուղարկեք ինքներդ։' })}`
-      : emptyState(I.chat, 'Աշխատակից դեռ չկա', 'Ավելացնում է GTH թիմը')));
+      : emptyState(I.chat, 'Աշխատակից դեռ չկա', 'Ավելացնում է թիմը')));
     sc.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-inv]');
       if (!b) return;
@@ -2336,9 +2336,9 @@ function toast(text) {
   });
 
   // ───────── Գործեր ─────────
-  const AGENT = { 'Պահպանող': [I.users, 'g'], 'Որակի վերահսկիչ': [I.quality, 'p'], 'Ֆինանսիստ': [I.money, 'o'], 'Գարիկ': [I.star, 'k'], 'GTH': [I.star, 'k'] };
-  // 04.11 (Գարիկ. «Գարիկով էլ բան չերևա»). բազայում գործակալի անունը մնում է «Գարիկ», տիրոջը՝ GTH
-  const agentName = (a) => (a === 'Գարիկ' ? 'GTH' : a);
+  const AGENT = { 'Պահպանող': [I.users, 'g'], 'Որակի վերահսկիչ': [I.quality, 'p'], 'Ֆինանսիստ': [I.money, 'o'], 'Գարիկ': [I.star, 'k'], 'GTH': [I.star, 'k'], 'Օգնական': [I.star, 'k'] };
+  // 04.11 (Գարիկ. «Գարիկով էլ բան չերևա»). բազայում գործակալի անունը մնում է «Գարիկ», տիրոջը՝ «Օգնական» (19.12, առաջ՝ GTH)
+  const agentName = (a) => (a === 'Գարիկ' || a === 'GTH' ? 'Օգնական' : a);
   route('/tasks', async (view) => {
     lastTab = 'tasks';
     view = view === 'done' ? 'done' : 'pending';
@@ -2514,7 +2514,10 @@ function toast(text) {
   // «Հարցումներ թիմին», հին զրույցը բացել ու շարունակել, 30 րոպե լռությունից հետո՝ թարմ զրույց, ↓ «վերջինին», ընտրության քարտ (ask_choice)։
   // Բազան՝ db\0032_ka5_like_davit.sql, մոզգը՝ scripts\assistant-run.ps1 (Claude Code սեանս) + supabase\functions\gth-tools։
   // «Գարիկ» բառը տիրոջ էկրանին չի երևում (Գարիկ 04.11. «Գարիկով էլ բան չերևա»)՝ նույնիսկ հին պատասխաններում ու կառուցողի տողերում
-  const noG = (s) => String(s ?? '').replace(/Գարիկ(ը|ին|ի|ից|ով|ն)?/g, (m, sfx) => 'GTH' + (sfx ? '-' + sfx : ''));
+  // 19.12.2026 (սեփականատեր. «Այո, հանիր»). GTH անունը հանված է՝ «Գարիկ» → «օգնական» (նախադասության սկզբում՝ «Օգնական»)
+  //   հին նամակներում գրված «GTH»-ն էլ (GTH-ը, GTH-ի…) → «օգնական»; «GTH-AGENCY»-ն (ֆայլի անուն) չի փոխվում
+  const noG = (s) => String(s ?? '').replace(/Գարիկ(ը|ին|ի|ից|ով|ն)?|GTH(?!-AGENCY)(?:-(ը|ին|ի|ից|ով|ն))?/g, (m, s1, s2, off, str) =>
+    (off === 0 || /[։.!?«>\n]\s*$/.test(str.slice(Math.max(0, off - 3), off)) ? 'Օգնական' : 'օգնական') + (s1 || s2 || ''));
   const IC = {
     speaker: sv(16, '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
     img: sv(16, '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>'),
@@ -2777,7 +2780,7 @@ function toast(text) {
   // վերնագիրը՝ Դավիթի aiHead-ի հերթականությամբ. ⋯ · GTH · ժամացույց · մատիտ · փակել
   const garikLeft = () => `<a class="ibtn hb" href="#/garik/more" aria-label="Ավելին" title="Ավելին">${I.more}</a>`;
   const garikHead = () => `<a class="ibtn hb" href="#/garik/history" aria-label="Հին զրույցներ" title="Հին զրույցներ">${I.hist}</a><button type="button" class="ibtn hb" id="gnew" aria-label="Նոր զրույց" title="Նոր զրույց">${I.compose}</button><a class="ibtn hb gclose" href="${chatBack}" aria-label="Փակել" title="Փակել">${sv(20, '<path d="M6 6l12 12M18 6 6 18"/>', ' style="stroke-width:2.2"')}</a>`;
-  const subMount = (title, body, back) => mount({ title: 'GTH', tab: 'garik', compact: true, right: '' }, gsub(title, back) + body);
+  const subMount = (title, body, back) => mount({ title: 'Օգնական', tab: 'garik', compact: true, right: '' }, gsub(title, back) + body);
   const recRow = (x = '') => `<div class="rec" id="${x}rec" hidden><button type="button" class="rec-x" id="${x}rec-x" aria-label="Չեղարկել">${sv(20, '<path d="M6 6l12 12M18 6 6 18"/>', ' style="stroke-width:2.4"')}</button><span class="rec-dot"></span><canvas class="rec-w" id="${x}rec-w"></canvas><span class="rec-t" id="${x}rec-t">0:00</span><button type="button" class="rec-ok" id="${x}rec-ok" aria-label="Պատրաստ է">${sv(20, '<path d="m5 12.5 4.5 4.5L19 7.5"/>', ' style="stroke-width:2.6"')}</button></div>`;
 
   route('/garik', async (arg) => {
@@ -2810,7 +2813,7 @@ function toast(text) {
     let prevKey = null; try { prevKey = sessionStorage.getItem('hw_prev_conv'); } catch (e) {}
     const empty = () => `<div class="gempty"><h3>Ինչով օգնե՞մ</h3>${prevKey ? '<button type="button" class="btn sm gray gresume" id="gresume">Շարունակել նախորդ զրույցը</button>' : ''}${off ? `<p><span class="dot off"></span>${off}</p>` : ''}</div>`;
     const nj = (jb.items || []).length;
-    const sc = mount({ title: 'GTH', tab: 'garik', compact: true, left: garikLeft(), right: garikHead(),
+    const sc = mount({ title: 'Օգնական', tab: 'garik', compact: true, left: garikLeft(), right: garikHead(),
       after: `<div class="gdown-w"><button type="button" class="gdown" id="gdown" aria-label="Վերջինին" title="Վերջինին" hidden>${IC.down}</button></div>`
         + `<div class="cpop" id="cpop" hidden><a href="#/garik/jobs?new=1">${I.star}<span><b>Նոր նախագիծ</b><small>պատմիր, ինչ ավելացնել. կսարքեմ</small></span></a>`
         + `<a href="#" id="cfile">${IC.clip}<span><b>Նկար կամ ֆայլ</b><small>նկար, PDF, Excel, Word · մինչև 3</small></span></a></div>`
@@ -3071,7 +3074,7 @@ function toast(text) {
   const JOB_AT = { new: 0, planning: 0, ask: 0, ready: 1, garik: 1, queued: 2, building: 2, checking: 2, preview: 2, held: 2, releasing: 2, done: 3, verify: 3, verified: 4 };
   const JOB_WORK = ['new', 'planning', 'queued', 'building', 'checking', 'releasing', 'undo', 'undoing'];
   const JOB_WAIT = ['ask', 'ready', 'preview', 'held', 'verify', 'failed'];
-  const JOB_TAG = { ask: ['Հարց', 'warn'], ready: ['Սպասում է «Այո»-ի', 'warn'], garik: ['GTH-ի հաստատում', 'n'], preview: ['Միացնե՞մ', 'warn'], held: ['Պահված', 'n'],
+  const JOB_TAG = { ask: ['Հարց', 'warn'], ready: ['Սպասում է «Այո»-ի', 'warn'], garik: ['Թիմի հաստատում', 'n'], preview: ['Միացնե՞մ', 'warn'], held: ['Պահված', 'n'],
     done: ['Աշխատում է', 'pos'], verify: ['Օգնե՞ց', 'warn'], verified: ['Ստուգված', 'pos'], failed: ['Չստացվեց', 'neg'], rejected: ['Չեղարկված', 'n'], undone: ['Հետ բերված', 'n'] };
   const JOB_CARD = [['why', 'Ինչու'], ['what', 'Ինչ'], ['where', 'Որտեղ'], ['rules', 'Կանոններ'], ['keep', 'Չենք փոխում'], ['check', 'Ինչպես կստուգենք'], ['assumptions', 'Ենթադրություններ']];
   const VERDICT = { yes: 'Օգնեց ✓', partly: 'Մասամբ օգնեց', no: 'Չօգնեց. թիմը նայում է' };
@@ -3096,7 +3099,7 @@ function toast(text) {
         case 'ask': body = `<p class="job-q">${esc(noG(j.question))}</p>${j.why_ask ? `<p class="act-w">Ինչու եմ հարցնում՝ ${esc(noG(j.why_ask))}</p>` : ''}`
           + `<div class="job-o">${(j.options || []).map((o, i) => `<button type="button" class="btn sm ${i ? 'gray' : 'pri'}" data-ans="${j.id}" data-v="${esc(o)}"><span>${esc(o)}</span>${i ? '' : '<small>խորհուրդ եմ տալիս</small>'}</button>`).join('')}<button type="button" class="btn plain sm" data-other="${j.id}">Այլ…</button></div>`
           + (j.left_n != null ? `<p class="job-left">${j.left_n > 0 ? `Մնաց ~${j.left_n} հարց` : 'Սա վերջին հարցն է'}</p>` : ''); break;
-        case 'ready': body = (j.card ? cardFields(j.card) : `<p class="job-p">${esc(noG(j.plan))}</p>`) + `${j.zone ? `<p class="job-z">GTH-ի թիմն էլ կհաստատի՝ ${esc(j.zone_why || '')}</p>` : ''}<div class="act-b"><button type="button" class="btn pri sm" data-yes="${j.id}">Այո, արեք</button><button type="button" class="btn sm gray" data-edit="${j.id}">Փոխել</button><button type="button" class="btn plain sm" data-nojob="${j.id}">Ոչ</button></div>`; break;
+        case 'ready': body = (j.card ? cardFields(j.card) : `<p class="job-p">${esc(noG(j.plan))}</p>`) + `${j.zone ? `<p class="job-z">Թիմն էլ կհաստատի՝ ${esc(j.zone_why || '')}</p>` : ''}<div class="act-b"><button type="button" class="btn pri sm" data-yes="${j.id}">Այո, արեք</button><button type="button" class="btn sm gray" data-edit="${j.id}">Փոխել</button><button type="button" class="btn plain sm" data-nojob="${j.id}">Ոչ</button></div>`; break;
         case 'preview': case 'held': body = `<p class="job-p">${esc(noG(j.preview || j.plan || ''))}</p><p class="job-n">${esc(noG(j.note || ''))}</p><div class="act-b"><button type="button" class="btn pri sm" data-go="${j.id}">Միացնել իսկապես</button>${j.status === 'preview' ? `<button type="button" class="btn sm gray" data-hold="${j.id}">Դեռ ոչ</button>` : ''}</div>`; break;
         case 'verify': body = `<p class="job-q">Մեկ շաբաթ է աշխատում. օգնե՞ց</p><div class="job-o"><button type="button" class="btn sm pri" data-vd="${j.id}" data-v="yes">Այո</button><button type="button" class="btn sm gray" data-vd="${j.id}" data-v="partly">Մասամբ</button><button type="button" class="btn sm gray" data-vd="${j.id}" data-v="no">Ոչ</button></div>`; break;
         case 'done': case 'verified': body = `<div class="act-s"><span class="pos">✓ ${esc(j.status === 'verified' ? VERDICT[j.verdict] || 'Ստուգված' : noG(j.note || 'Պատրաստ է'))}</span>${j.dry ? '' : `<button type="button" class="btn plain sm" data-undo="${j.id}">Հետ բերել</button>`}</div>`; break;
@@ -3119,7 +3122,7 @@ function toast(text) {
           : emptyState(I.star, 'Ի՞նչ ավելացնենք', 'Գրիր ներքևում, ես կսարքեմ', `<div class="sugg">${JOB_EX.map((x) => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>`));
     };
     const x = sv(18, '<path d="M6 6l12 12M18 6 6 18"/>', ' style="stroke-width:2.4"');
-    const sc = mount({ title: 'GTH', tab: 'garik', compact: true, right: '',
+    const sc = mount({ title: 'Օգնական', tab: 'garik', compact: true, right: '',
       after: `<div class="job-to" id="jto" hidden></div><div class="composer"><textarea id="q" rows="1" aria-label="${JOB_PH}" enterkeyhint="send"></textarea><button class="mic" id="mic" type="button" aria-label="Խոսել">${I.mic}</button><button class="send" id="send" aria-label="Ուղարկել" disabled>${I.send}</button>${recRow()}</div>` },
       `${gsub('Նախագծեր')}<div class="jobs" id="jobs">${list()}</div>`);
     const q = document.getElementById('q'), send = document.getElementById('send'), jobsEl = document.getElementById('jobs'), jto = document.getElementById('jto');
@@ -3198,18 +3201,18 @@ function toast(text) {
     if (l.action === 'propose') return [`${l.agent} · նոր առաջարկ`, d.title || ''];
     if (l.agent === 'agents' && l.action === 'daily') return ['Առավոտյան ստուգում', `${Object.keys(d).length} խումբ ստուգվեց`];
     if (l.agent === 'agents' && l.action === 'skipped') return ['Առավոտյան ստուգում', 'Բաց թողնվեց. գործակալներն անջատված են'];
-    if (l.action === 'chat') return ['GTH · զրույց', d.q || ''];
-    if (l.agent === 'assistant') return ['GTH · միացում', d.ok === true || d.code === 0 ? 'պատրաստ է' : 'դեռ չի միացել'];
-    if (l.action.startsWith('act_')) return [`Դու · ${{ act_done: 'GTH-ը արեց', act_reject: 'ասացիր «Ոչ»', act_failed: 'չստացվեց', act_undo: 'հետ բերեցիր' }[l.action] || l.action}`, d.title || ''];
-    if (l.action === 'notice') return ['GTH · հիշեցում', ''];
+    if (l.action === 'chat') return ['Օգնական · զրույց', d.q || ''];
+    if (l.agent === 'assistant') return ['Օգնական · միացում', d.ok === true || d.code === 0 ? 'պատրաստ է' : 'դեռ չի միացել'];
+    if (l.action.startsWith('act_')) return [`Դու · ${{ act_done: 'օգնականը արեց', act_reject: 'ասացիր «Ոչ»', act_failed: 'չստացվեց', act_undo: 'հետ բերեցիր' }[l.action] || l.action}`, d.title || ''];
+    if (l.action === 'notice') return ['Օգնական · հիշեցում', ''];
     if (l.action === 'tg_link') return ['Դու · միացրիր Telegram-ը', d.name || ''];
     if (l.action === 'tg_unlink') return ['Դու · անջատեցիր Telegram-ը', ''];
     if (l.action === 'push_on') return ['Դու · միացրիր ծանուցումները', ''];
     if (l.action === 'push_off') return ['Դու · անջատեցիր ծանուցումները', ''];
-    if (l.agent === 'owner-bot' && l.action === 'flush') return ['GTH · ծանուցում', `Telegram՝ ${d.sent || 0}, հեռախոս՝ ${d.pushed || 0}`];
+    if (l.agent === 'owner-bot' && l.action === 'flush') return ['Օգնական · ծանուցում', `Telegram՝ ${d.sent || 0}, հեռախոս՝ ${d.pushed || 0}`];
     if (l.action === 'error') return [`${l.agent} · սխալ`, String(d.msg || '').slice(0, 90)];
     if (l.action.startsWith('task_')) return [`Դու · ${{ task_approve: 'հաստատեցիր', task_reject: 'մերժեցիր', task_undo: 'չեղարկեցիր' }[l.action] || l.action}`, d.title || ''];
-    if (l.action === 'voice') return ['GTH · ձայնային մուտք', `${Math.round((d.ms || 0) / 1000)} վրկ · ${d.chars || 0} նիշ`];
+    if (l.action === 'voice') return ['Օգնական · ձայնային մուտք', `${Math.round((d.ms || 0) / 1000)} վրկ · ${d.chars || 0} նիշ`];
     if (l.action === 'agents_off') return ['Գործակալները կանգնեցվեցին', ''];
     if (l.action === 'agents_on') return ['Գործակալները միացվեցին', ''];
     return [`${l.agent === 'builder' ? 'Նախագծեր' : l.agent === 'team' ? 'Թիմ' : l.agent} · ${LOG_ACT[l.action] || l.action}`, ''];
@@ -3249,14 +3252,14 @@ function toast(text) {
         cell({ href: '#/delivery', icon: I.box, color: 't', t: 'Yandex Fleet · Delivery', s: dvS && dvS.connected ? `${fmt(dvS.working)} առաքիչ` : '',
           v: dvS && dvS.error ? '<span class="tag warn">սխալ</span>' : dvS && dvS.connected ? `<span class="tag pos">${ago(dvS.last_sync)}</span>`
             : `<span class="tag n">${dvS && dvS.key ? 'լցվում է' : 'միանում է'}</span>` }),
-        cell({ icon: I.star, color: 'k', t: 'GTH · համակարգ', s: st.mode === 'pc' ? `HayWay-ի համակարգչից${asR && asR.runner && asR.runner.seen_at ? ` · ${ago(asR.runner.seen_at)}` : ''}` : '',
+        cell({ icon: I.star, color: 'k', t: 'Օգնական · համակարգ', s: st.mode === 'pc' ? `HayWay-ի համակարգչից${asR && asR.runner && asR.runner.seen_at ? ` · ${ago(asR.runner.seen_at)}` : ''}` : '',
           v: !st.ok ? '<span class="tag warn">կապ չկա</span>' : st.mode !== 'pc' ? '<span class="tag pos">միացված</span>'
             : runnerOn(asR && asR.runner) ? '<span class="tag pos">միացված</span>' : '<span class="tag warn">անջատված</span>' }),
         cell({ icon: I.star, color: 'y', t: 'Ծանուցումներ այս հեռախոսում',
           s: ps.on ? '' : ps.denied ? 'Արգելված է հեռախոսում' : !ps.ok ? 'iPhone-ում՝ Home Screen-ից' : '',
           trail: ps.on ? '<button type="button" class="btn plain sm" data-pushoff>Անջատել</button>' : ps.ok && !ps.denied ? '<button type="button" class="btn pri sm" data-pushon>Միացնել</button>' : '' }),
-        ...(tgS.username ? [cell({ icon: I.chat, color: 'b', t: 'Telegram · GTH-ի ծանուցումներ',
-          s: tgS.linked ? `GTH բոտ${tgS.name ? ' · ' + esc(tgS.name) : ''}` : 'GTH բոտ',
+        ...(tgS.username ? [cell({ icon: I.chat, color: 'b', t: 'Telegram · օգնականի ծանուցումներ',
+          s: tgS.linked ? `Օգնականի բոտ${tgS.name ? ' · ' + esc(tgS.name) : ''}` : 'Օգնականի բոտ',
           trail: tgS.linked ? '<button type="button" class="btn plain sm" data-tgunlink>Անջատել</button>' : '<button type="button" class="btn pri sm" data-tglink>Միացնել</button>' })] : []),
         cell({ href: '#/whatsapp', icon: I.chat, color: 'g', t: 'WhatsApp բոտ', s: '098 888 960 · SendPulse' }),
         cell({ icon: I.mega, color: 'o', t: 'list.am', v: '<span class="tag n">Կոմպ 2-ում</span>' }),
@@ -3341,7 +3344,7 @@ function toast(text) {
     pendingCount = h.tasks_pending || 0;
     const [t, ic, txt] = SOON[k];
     mount({ title: t, tab: 'sections', back: ['#/sections', 'Բաժիններ'], sub: '<span class="dot wait"></span>շուտով' },
-      page(emptyState(ic, 'Շուտով', txt, '<a class="btn dark" href="#/garik">Հարցնել GTH-ին</a>')));
+      page(emptyState(ic, 'Շուտով', txt, '<a class="btn dark" href="#/garik">Հարցնել օգնականին</a>')));
   }));
 
   // ───────── Սկիզբ ─────────

@@ -64,7 +64,7 @@ window.HWTeam = (function () {
         const ai = m.who === 'ai', toStaff = ai && m.vis === 'staff';
         const out = m.who === me || (me === 'owner' && toStaff), side = out ? 'out' : 'in';
         const lab = me === 'owner' && toStaff ? `<span class="wa-lab">Համակարգը → ${esc(staffName)}</span>` : me === 'owner' && ai ? '<span class="wa-lab">Համակարգը</span>' : '';
-        const who = me === 'owner' && m.who === 'owner' ? 'միայն դու · ' : me === 'staff' && ai ? 'համակարգից · ' : m.via === 'assistant' ? 'GTH · ' : '';
+        const who = me === 'owner' && m.who === 'owner' ? 'միայն դու · ' : me === 'staff' && ai ? 'համակարգից · ' : m.via === 'assistant' ? (me === 'staff' ? 'համակարգից · ' : 'օգնականից · ') : '';   // 19.12.2026. GTH → օգնական
         const tk = (me === 'staff' && m.who === 'staff') || (me === 'owner' && toStaff) ? ticks(otherRead >= m.id) : '';
         const meta = `<span class="wa-meta">${who}${hm(m.at)}${tk}</span>`;
         h += `<div class="wa-msg ${side}${ai ? ' ai' : ''}${prev !== side ? ' tail' : ''}">${lab}${esc(m.text)}${card(m.task)}${meta}</div>`;
