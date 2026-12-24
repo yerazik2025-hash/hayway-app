@@ -615,7 +615,14 @@ function toast(text) {
         </div>
         <p id="msg" class="msgline"></p>
       </div>
-      <p class="hint">Հղումը բացիր այս հեռախոսում։</p>
+      <button class="btn plain" id="forgot" aria-expanded="false" aria-controls="forgotbox">Մոռացե՞լ ես գաղտնաբառը</button>
+      <div id="forgotbox" class="hint" style="display:none;text-align:left">
+        1. Գրիր փոստդ և սեղմիր «Մտնել առանց գաղտնաբառի՝ հղումով»։<br>
+        2. Բացիր նամակի հղումը. HayWay-ը կբացվի բրաուզերում։<br>
+        3. Այնտեղ՝ ⊞ → Կարգավորում → «Նոր գաղտնաբառ» → «Պահել գաղտնաբառը»։<br>
+        4. Վերադարձիր այստեղ և մտիր նոր գաղտնաբառով։
+      </div>
+      <p class="hint">Մտիր գաղտնաբառով՝ մեկ անգամ. հավելվածը կհիշի քեզ։</p>
     </div>`;
     const email = document.getElementById('email'), pw = document.getElementById('pw'), msg = document.getElementById('msg'), btn = document.getElementById('send'), lb = document.getElementById('login');
     try { email.value = localStorage.getItem('hw_email') || ''; } catch (e) {}
@@ -630,6 +637,9 @@ function toast(text) {
       if (error) msg.textContent = 'Սխալ՝ ' + errText(error.message);
     };
     pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') lb.click(); });
+    const fb = document.getElementById('forgot'), fbox = document.getElementById('forgotbox');
+    const showForgot = (on) => { fbox.style.display = on ? '' : 'none'; fb.setAttribute('aria-expanded', String(on)); };
+    fb.onclick = () => showForgot(fbox.style.display === 'none');
     btn.onclick = async () => {
       const v = email.value.trim().toLowerCase();
       if (!v) { msg.textContent = 'Գրիր փոստը։'; return; }
@@ -638,7 +648,10 @@ function toast(text) {
       const { error } = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.origin + location.pathname } });
       btn.disabled = false;
       if (error) { msg.textContent = 'Սխալ՝ ' + errText(error.message); return; }
-      msg.textContent = 'Ուղարկված է։ Բացիր նամակի հղումը։';
+      // iPhone-ում էկրանի հավելվածը բրաուզերի մուտքը չի տեսնում → հղումը պետք է միայն նոր գաղտնաբառ դնելու համար
+      const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+      msg.textContent = standalone ? 'Ուղարկված է։ Հղումը կբացվի բրաուզերում. այնտեղ դիր նոր գաղտնաբառ, հետո մտիր այստեղ։' : 'Ուղարկված է։ Բացիր նամակի հղումը։';
+      if (standalone) showForgot(true);
     };
     document.getElementById('verify').onclick = async () => {
       const v = email.value.trim().toLowerCase(), code = document.getElementById('otp').value.trim(), vb = document.getElementById('verify');
