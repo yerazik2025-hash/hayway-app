@@ -238,8 +238,7 @@ window.HWPeople = (function () {
       parks = rep.map((x) => { const our = /hay ?way/i.test(x.park || ''); return `<div class="pp-park${!our && !x.to ? ' red' : ''}"><b>${esc(x.park || '—')}</b><span>${x.from ? 'սկսած ' + dateL(x.from) : ''}${x.to ? ' — ' + dateL(x.to) : !our ? ' · հիմա էլ' : ''}${x.debt ? ' · պարտք' : ''}</span></div>`; }).join('')
         + `<p class="pp-hint">Ստուգված է՝ ${when(c.scoring.at)}</p>`;
     }
-    parks += park === 'dlv' && !c.scoring ? '<p class="pp-hint">Առաքիչների համար ստուգումը դեռ հասանելի չէ (Fleet-ի մուտքը տաքսու պարկինն է)։</p>'
-      : c.scoring_asked ? '<p class="pp-hint">Ստուգումը հերթում է. արդյունքը կերևա մոտ 2 ժամում (Fleet-ը օրական 30 ստուգում է թույլ տալիս)։</p>'
+    parks += c.scoring_asked ? '<p class="pp-hint">Ստուգումը հերթում է. արդյունքը կերևա մոտ 2 ժամում (Fleet-ը օրական 30 ստուգում է թույլ տալիս)։</p>'
       : `<button type="button" class="pp-btn" id="ppscore">${c.scoring ? 'Նորից ստուգել' : 'Ստուգել այլ պարկերը'}</button>`;
     // զանգեր
     const calls = (c.calls || []);
