@@ -69,6 +69,8 @@ window.HWPeople = (function () {
 
   // ── ցուցակը ──
   const HOME = {};
+  let FLEET = null;   // Fleet-ի խմբերը (db\0068, fleet_counts). նույն ֆունկցիան է կարդում տիրոջ հավելվածը
+  const FL = [['total', 'Ընդամենը'], ['new', 'Նոր'], ['active', 'Ակտիվ'], ['churn', 'Отток'], ['archive', 'Արխիվ']];
   const ST = { taxi: { filter: 'today', q: '', limit: 80 }, dlv: { filter: 'today', q: '', limit: 80 } };
   const TITLE = { taxi: 'Վարորդներ', dlv: 'Առաքիչներ' };
   let listSeq = 0, searchT = 0;
@@ -78,11 +80,12 @@ window.HWPeople = (function () {
     if (!document.getElementById('pplist') || document.getElementById('pplist').dataset.park !== park) {
       app.innerHTML = `<div class="wa-list" id="pplist" data-park="${park}"><h1>${TITLE[park]}</h1>
         <label class="wa-search">${HWTeam.IC.search}<input id="ppq" type="search" placeholder="Անուն կամ հեռախոս" autocomplete="off" value="${esc(st.q)}"></label>
-        <div id="ppsum"></div><div class="wa-chips pp-chips" id="ppchips"></div><div id="pprows"><div class="loading" style="padding:40px 0"><span class="spin"></span></div></div></div>${tabbar(park)}`;
+        <div id="ppfleet"></div><div id="ppsum"></div><div class="wa-chips pp-chips" id="ppchips"></div><div id="pprows"><div class="loading" style="padding:40px 0"><span class="spin"></span></div></div></div>${tabbar(park)}`;
       bindTabs();
       document.getElementById('ppq').addEventListener('input', (e) => { clearTimeout(searchT); st.q = e.target.value.trim(); st.limit = 80; searchT = setTimeout(() => loadRows(park), 250); });
     }
-    const H = await sb.rpc('people_home', { p_park: park });
+    const [H, F] = await Promise.all([sb.rpc('people_home', { p_park: park }), sb.rpc('fleet_counts')]);
+    if (!F.error && F.data) FLEET = F.data;   // չի ստացվել → հին ընտրանքներով, ինչպես առաջ
     if (H.error) throw new Error(H.error.message);
     HOME[park] = H.data; counts[park] = H.data.today;
     paintHead(park);
@@ -90,13 +93,19 @@ window.HWPeople = (function () {
     refreshCounts().catch(() => {});
   }
   function paintHead(park) {
-    const h = HOME[park], st = ST[park];
+    const h = HOME[park], st = ST[park], fl = FLEET && FLEET[park];
+    const fb = document.getElementById('ppfleet');
+    if (fb && fl) {
+      fb.innerHTML = `<div class="pp-fl"><p>Yandex Fleet<small>${fl.at ? 'թարմ՝ ' + ago(fl.at) : ''}</small></p><div>`
+        + FL.map(([k, l]) => `<button type="button" data-fl="${k}" class="${st.filter === 'fl:' + k ? 'on' : ''}"><b>${fl[k]}</b><span>${l}</span></button>`).join('') + '</div></div>';
+      fb.onclick = (e) => { const b = e.target.closest('[data-fl]'); if (!b) return; st.filter = 'fl:' + b.dataset.fl; st.limit = 80; paintHead(park); loadRows(park); };
+    }
     const sum = document.getElementById('ppsum');
     if (sum) sum.innerHTML = `<div class="pp-sum"><div><b>${h.today}</b><span>զանգ այսօր</span></div><div><b>${h.called}</b><span>արված</span></div>`
       + `<div><b class="${h.overdue ? 'red' : ''}">${h.overdue}</b><span>ուշացած</span></div></div>`;
-    const chips = [['today', 'Այսօր', h.today], ['new', 'Նոր', h.new], ['archive', 'Արխիվ', h.archive]]
+    const chips = [['today', 'Այսօր', h.today], ['new', fl ? 'Վերջին 14 օր' : 'Նոր', h.new]].concat(fl ? [] : [['archive', 'Արխիվ', h.archive]])
       .concat((h.lists || []).map((l) => ['list:' + l.name, l.name, l.n]))
-      .concat([['flag', 'Այլ պարկ', h.flag], ['called', 'Զանգվածներ', h.called], ['all', 'Բոլորը', h.all]]);
+      .concat([['flag', 'Այլ պարկ', h.flag], ['called', 'Զանգվածներ', h.called]]).concat(fl ? [] : [['all', 'Բոլորը', h.all]]);
     const el = document.getElementById('ppchips');
     if (el) {
       el.innerHTML = chips.map(([k, l, n]) => `<button type="button" class="wa-chip${st.filter === k ? ' on' : ''}" data-f="${esc(k)}">${esc(l)}${n != null ? `<small>${n}</small>` : ''}</button>`).join('');
@@ -105,7 +114,8 @@ window.HWPeople = (function () {
   }
   async function loadRows(park) {
     const st = ST[park], seq = ++listSeq;
-    const R = await sb.rpc('people_list', { p_park: park, p_filter: st.filter, p_q: st.q || null, p_limit: st.limit + 1 });
+    const R = st.filter.startsWith('fl:') ? await sb.rpc('people_fleet_list', { p_park: park, p_seg: st.filter.slice(3), p_q: st.q || null, p_limit: st.limit + 1 })
+      : await sb.rpc('people_list', { p_park: park, p_filter: st.filter, p_q: st.q || null, p_limit: st.limit + 1 });
     if (seq !== listSeq) return;
     const box = document.getElementById('pprows'); if (!box) return;
     if (R.error) { box.innerHTML = `<p class="pp-empty">Չստացվեց՝ ${esc(R.error.message)}</p>`; return; }
@@ -138,7 +148,7 @@ window.HWPeople = (function () {
     const tags = [];
     if (r.flag === 2) tags.push('<span class="pp-tag red">Այլ պարկում</span>'); else if (r.flag === 1) tags.push('<span class="pp-tag amber">Եղել է այլ պարկում</span>');
     if (r.blocked && !r.arch && !/^Բալանս/.test(r.why || '')) tags.push('<span class="pp-tag red">Բալանս</span>');
-    if (r.arch && filter !== 'archive') tags.push('<span class="pp-tag">Արխիվ</span>');
+    if (r.arch && filter !== 'archive' && filter !== 'fl:archive') tags.push('<span class="pp-tag">Արխիվ</span>');
     if (filter === 'today' && r.list && r.list !== 'Հետզանգ') tags.push(`<span class="pp-tag blue">${esc(r.list)}</span>`);
     const sub = r.why ? `<span class="pp-sub why"><span>${esc(r.why)}</span>${tags.join('')}</span>`
       : `<span class="pp-sub"><span>${r.orders ? r.orders + ' պատվեր' : 'Պատվեր չկա'}${r.last ? ' · վերջինը ' + ago(r.last) : r.reg ? ' · գրանցվել է ' + when(r.reg, false) : ''}</span>${tags.join('')}</span>`;
