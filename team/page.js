@@ -242,6 +242,8 @@
   const route = () => {
     const h = location.hash, p = h.match(/^#p\/(taxi|dlv)\/(.+)$/);
     if (p) return HWPeople.showCard(p[1], decodeURIComponent(p[2]));
+    const ff = h.match(/^#f\/(taxi|dlv)$/);
+    if (ff) return HWPeople.showFilter(ff[1]);
     if (h === '#drivers') return HWPeople.showList('taxi');
     if (h === '#couriers') return HWPeople.showList('dlv');
     return h === '#chat' ? showChat(ME) : h === '#wa' && WA !== null ? showWA(ME) : showList(ME);
@@ -285,7 +287,7 @@
     ME = me;
     if (location.hash === '#chat') history.replaceState(null, '', location.pathname);
     const wantWA = location.hash === '#wa';
-    const ph = location.hash.match(/^#(drivers|couriers|p\/(taxi|dlv)\/.+)$/);
+    const ph = location.hash.match(/^#(drivers|couriers|[pf]\/(taxi|dlv)(?:\/.+)?)$/);
     try {
       if (ph) {
         const park = ph[2] || (ph[1] === 'couriers' ? 'dlv' : 'taxi');

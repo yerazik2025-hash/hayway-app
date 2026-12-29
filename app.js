@@ -951,6 +951,7 @@ function toast(text) {
     mount({ title: 'Բոլոր բաժինները', tab: 'sections', sub: 'HayWay տաքսի պարկ · Yandex Fleet' }, page(`
       ${grid('Վարորդներ', [
         gc('#/drivers', I.users, 'y', 'Վարորդներ', `${fmt(h.active_30d)} ակտիվ`),
+        gc('#/filter/taxi', I.target, 'g', 'Ֆիլտրեր', 'ով է գծում հիմա'),
         gc('#/growth', I.userplus, 'b', 'Նորեկներ', `+${fmt(h.month.new)} · 30 օր`),
       ])}
       ${grid('Գումար', [
@@ -2168,10 +2169,26 @@ function toast(text) {
   // Պարկի իրական մասը 30 օրում (db\0028, Fleet-ի գործարքներից), ոչ թե պայմանի անվան թիվը
   const parkTxt = (d) => { const p = d.park_pct ?? d.rule_pct; return p == null ? '' : ` · պարկին ${p}%`; };
   const callBtn = (d) => { const tel = phone(d); return tel ? `<a class="callb" href="tel:${esc(tel)}" aria-label="Զանգել ${esc(name(d))}">${I.call}</a>` : ''; };
+  // Fleet-ի խմբերը՝ նույն թվերը, ինչ Fleet-ի էջում և աշխատակցի հավելվածում (db\0068, 29.12, սեփականատեր. «նույնը լինի և՛ ֆլիթում, և՛ աշխատակցի, և՛ տիրոջ մոտ»)
+  const fleetCounts = () => rpc('fleet_counts').catch(() => null);
+  const fleetSec = (f) => !f ? '' : sec('Yandex Fleet', `<div class="kpis k3">
+      ${kpi('Ընդամենը', fmt(f.total), '')}${kpi('Նոր', fmt(f.new), '')}${kpi('Ակտիվ', fmt(f.active), '')}${kpi('Отток', fmt(f.churn), '')}${kpi('Արխիվ', fmt(f.archive), '')}
+    </div>`, { foot: `Նույն խմբերը, ինչ Fleet-ում և աշխատակցի հավելվածում։${f.at ? ' Թարմ՝ ' + ago(f.at) + '։' : ''}` });
+  // 29.12.2026. «Ֆիլտրեր»՝ Fleet-ի ֆիլտրերը + «հիմա ով է գծում» (app/fleet-filter.js, db\0069). #/filter/taxi | #/filter/dlv
+  const filterSec = (pk) => `<a class="btn pri full" href="#/filter/${pk}">Ով է գծում հիմա · Ֆիլտրեր</a>`;
+  route('/filter', async (pk) => {
+    pk = pk === 'dlv' ? 'dlv' : 'taxi';
+    lastTab = 'sections';
+    const sc = mount({ title: 'Ֆիլտրեր', tab: 'sections', back: pk === 'dlv' ? ['#/delivery', 'Առաքում'] : ['#/drivers', 'Վարորդներ'] }, page(`
+      <div class="seg"><button type="button" data-pk="taxi" class="${pk === 'taxi' ? 'on' : ''}">Տաքսի</button><button type="button" data-pk="dlv" class="${pk === 'dlv' ? 'on' : ''}">Առաքում</button></div>
+      <div id="ffbox"></div>`));
+    sc.querySelectorAll('[data-pk]').forEach((b) => { b.onclick = () => { location.hash = '#/filter/' + b.dataset.pk; }; });
+    HWFilter.open({ el: document.getElementById('ffbox'), park: pk, sb, url: CFG.url, key: CFG.anonKey });
+  });
   route('/drivers', async (seg) => {
     lastTab = 'sections';
     seg = SEGS.some((s) => s[0] === seg) ? seg : 'active';
-    const [h, rows] = await Promise.all([rpc('app_home'), rpc('app_drivers', { segment: seg })]);
+    const [h, rows, fc] = await Promise.all([rpc('app_home'), rpc('app_drivers', { segment: seg }), fleetCounts()]);
     pendingCount = h.tasks_pending || 0;
     const w = h.week;
     const line = (d) => {
@@ -2186,8 +2203,10 @@ function toast(text) {
       return cell({ lead: `<span class="av">${esc(initials(d.first_name, d.last_name))}</span>`, t: `<span class="nm"><span class="t b">${esc(name(d))}</span>${tag}</span>`, s: esc(meta), trail: callBtn(d) });
     };
     const sc = mount({ title: 'Վարորդներ', tab: 'sections', back: ['#/sections', 'Բաժիններ'], sub: '<span class="dot ok"></span>Պահպանող' }, page(`
+      ${filterSec('taxi')}
+      ${fleetSec(fc && fc.taxi)}
       <div class="kpis k3">
-        ${kpi('Ակտիվ', fmt(h.active_30d), 'նպատակ՝ 1000')}
+        ${kpi('30 օրում աշխատած', fmt(h.active_30d), 'նպատակ՝ 1000')}
         ${kpi('7 օր', `<span class="pos">+${w.new}</span> <span class="neg">−${w.churn}</span>`, 'եկավ / գնաց')}
         ${kpi('30 օր', `<span class="pos">+${h.month.new}</span> <span class="neg">−${h.month.churn}</span>`, 'եկավ / գնաց')}
       </div>
@@ -3318,7 +3337,7 @@ function toast(text) {
   const DLV = [['delivery', 'Եկամուտ']];
   route('/delivery', async () => {
     lastTab = 'sections';
-    const [h, c, ds] = await Promise.all([rpc('app_home'), rpc('app_dlv'), dashLoad(DLV)]);
+    const [h, c, ds, fc] = await Promise.all([rpc('app_home'), rpc('app_dlv'), dashLoad(DLV), fleetCounts()]);
     pendingCount = h.tasks_pending || 0;
     const back = ['#/sections', 'Բաժիններ'];
     if (!c.connected) {
@@ -3333,8 +3352,10 @@ function toast(text) {
       ${sec('Առաքիչներ', `<div class="kpis">
         ${kpi('Հիմա գծում', fmt(c.online), '')}
         ${kpi('Աշխատել են · 7 օր', fmt(c.active7), '')}
-        ${kpi('Աշխատող պրոֆիլ', fmt(c.working), '')}
+        ${fc && fc.dlv ? '' : kpi('Աշխատող պրոֆիլ', fmt(c.working), '')}
       </div>`)}
+      ${filterSec('dlv')}
+      ${fleetSec(fc && fc.dlv)}
     `));
     bindDashAll(ds, DLV);
   });
